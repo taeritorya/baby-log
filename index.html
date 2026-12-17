@@ -490,7 +490,7 @@
     gap: 8px;
     margin-bottom: 10px;
   }
-  input[type="time"], input[type="text"], input[type="number"], input[type="date"] {
+  input[type="time"], input[type="text"], input[type="number"], input[type="date"], input[type="email"] {
     width: 100%;
     min-width: 0;
     border: 1px solid var(--border);
@@ -517,6 +517,7 @@
     font-family: inherit;
   }
   .save-btn:active { filter: brightness(0.95); }
+  .save-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
 
   /* Timeline */
   .timeline-head {
@@ -1481,6 +1482,224 @@
     text-overflow: ellipsis;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- 머리말 계정 버튼 ---------- */
+  .head-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+  .acct-btn {
+    position: relative;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .acct-btn:active { transform: scale(0.96); }
+  .acct-btn.on { color: var(--milk); border-color: var(--milk); background: var(--milk-bg); }
+  .acct-btn .acct-dot {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--diaper);
+    border: 2px solid var(--card);
+    display: none;
+  }
+  .acct-btn.on .acct-dot { display: block; }
+
+  /* ---------- 말로 기록 (체험) ---------- */
+  .voice-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-align: left;
+    font-family: inherit;
+    color: var(--text);
+    background: linear-gradient(120deg, var(--meal-bg) 0%, var(--card) 76%);
+    border: 1px solid var(--age-border);
+    border-radius: 16px;
+    padding: 11px 13px;
+    margin: 0 0 14px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.08s ease;
+  }
+  .voice-bar:active { transform: scale(0.99); }
+  .voice-bar .vb-ico { flex: none; font-size: 21px; line-height: 1; }
+  .voice-bar .vb-txt { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+  .voice-bar .vb-t1 { font-size: 14px; font-weight: 800; letter-spacing: -0.2px; }
+  .voice-bar .vb-t2 {
+    font-size: 11.5px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .voice-bar .vb-pill {
+    flex: none;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent-ink);
+    background: var(--card);
+    border: 1px solid var(--age-border);
+    border-radius: 999px;
+    padding: 3px 8px;
+  }
+
+  .mic-wrap { display: flex; flex-direction: column; align-items: center; gap: 7px; margin: 0 0 12px; }
+  .mic-btn {
+    width: 84px;
+    height: 84px;
+    border: none;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 32px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 6px 18px rgba(224, 122, 95, 0.32);
+    transition: transform 0.12s ease;
+  }
+  .mic-btn:active { transform: scale(0.94); }
+  .mic-btn.listening { background: var(--mile); animation: micPulse 1.3s ease-out infinite; }
+  .mic-btn:disabled { background: var(--card-soft); color: var(--muted); box-shadow: none; cursor: not-allowed; }
+  @keyframes micPulse {
+    0% { box-shadow: 0 0 0 0 rgba(201, 106, 140, 0.46); }
+    70% { box-shadow: 0 0 0 16px rgba(201, 106, 140, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(201, 106, 140, 0); }
+  }
+  .mic-hint {
+    margin: 0;
+    padding: 0 6px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--muted);
+    text-align: center;
+    word-break: keep-all;
+  }
+  .mic-hint.warn { color: var(--accent-ink); }
+
+  #voiceText { min-height: 58px; margin-bottom: 8px; }
+  .voice-ex { gap: 6px; }
+  .voice-ex .chip { font-size: 12px; padding: 5px 10px; font-weight: 600; }
+
+  .vprev {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 11px 12px;
+    margin: 2px 0 12px;
+  }
+  .vprev-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+  .vprev-title { font-size: 12.5px; font-weight: 800; }
+  .vprev-badge {
+    flex: none;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--grow-ink);
+    background: var(--grow-bg);
+    border-radius: 999px;
+    padding: 3px 8px;
+  }
+  .vprev-badge.miss { color: var(--accent-ink); background: var(--meal-bg); }
+  .vprev-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .vprev-row .vprev-k { flex: none; width: 30px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .vprev-row input { flex: 1; min-width: 0; }
+  .vprev-row .chips { margin-bottom: 0; }
+  .vprev-row .chip { font-size: 12px; padding: 5px 10px; }
+  .vprev-note {
+    margin: 10px 0 2px;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--muted);
+    word-break: keep-all;
+  }
+
+  /* ---------- 로그인 · 가족 공유 (체험) ---------- */
+  .auth-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .auth-avatar {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--milk-bg);
+    color: var(--milk);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .auth-row .who { flex: 1; min-width: 0; }
+  .auth-row .who b {
+    display: block;
+    font-size: 13.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .auth-row .who span { font-size: 11.5px; color: var(--muted); }
+  .auth-row .cancel-btn { flex: none; padding: 8px 12px; font-size: 12.5px; }
+  .auth-badge {
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--muted);
+    background: var(--card-soft);
+    border-radius: 12px;
+    padding: 9px 11px;
+    margin: 10px 0 12px;
+    word-break: keep-all;
+  }
+  .auth-badge b { color: var(--text); }
+  .code-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 9px 12px;
+    margin: 10px 0 8px;
+  }
+  .code-box code {
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    font-variant-numeric: tabular-nums;
+    word-break: break-all;
+  }
+  .code-box .cancel-btn { flex: none; padding: 7px 11px; font-size: 12.5px; }
 </style>
 </head>
 <body>
@@ -1488,14 +1707,25 @@
   <header class="app-head">
     <div class="head-row">
       <h1 class="app-title"><span class="egg" aria-hidden="true">🐣</span><span>육아 기록장</span></h1>
-      <button class="gear-btn" id="gearBtn" type="button" aria-label="아이 이름과 생일 설정">
-        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false">
-          <circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/>
-          <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-            <path d="M12 3.4v2.3M12 18.3v2.3M3.4 12h2.3M18.3 12h2.3M5.9 5.9l1.6 1.6M16.5 16.5l1.6 1.6M18.1 5.9l-1.6 1.6M7.5 16.5l-1.6 1.6"/>
-          </g>
-        </svg>
-      </button>
+      <div class="head-actions">
+        <button class="acct-btn" id="accountBtn" type="button" aria-label="로그인 · 가족 공유 체험">
+          <span id="acctFace" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <circle cx="12" cy="8.2" r="3.6"/>
+              <path d="M4.8 20.2c0-3.6 3.2-5.6 7.2-5.6s7.2 2 7.2 5.6"/>
+            </svg>
+          </span>
+          <span class="acct-dot" aria-hidden="true"></span>
+        </button>
+        <button class="gear-btn" id="gearBtn" type="button" aria-label="아이 이름과 생일 설정">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M12 3.4v2.3M12 18.3v2.3M3.4 12h2.3M18.3 12h2.3M5.9 5.9l1.6 1.6M16.5 16.5l1.6 1.6M18.1 5.9l-1.6 1.6M7.5 16.5l-1.6 1.6"/>
+            </g>
+          </svg>
+        </button>
+      </div>
     </div>
     <p class="app-sub" id="headSub"></p>
   </header>
@@ -1564,6 +1794,15 @@
         <div class="stat-sub" id="cntDiaper">소변 0 · 대변 0</div>
       </div>
     </section>
+
+    <button class="voice-bar" id="voiceBarBtn" type="button">
+      <span class="vb-ico" aria-hidden="true">🎙️</span>
+      <span class="vb-txt">
+        <span class="vb-t1">말로 기록하기 (테스트)</span>
+        <span class="vb-t2">말 한마디면 시간·종류·양을 담아요</span>
+      </span>
+      <span class="vb-pill">체험</span>
+    </button>
 
     <p class="quick-title">빠른 기록</p>
     <section class="quick-grid">
@@ -1980,6 +2219,108 @@
   <div class="sheet-actions">
     <button class="cancel-btn" id="setCancel">닫기</button>
     <button class="save-btn" id="setSave">저장하기</button>
+  </div>
+</div>
+
+<!-- 말로 기록 (체험) 시트 -->
+<div class="sheet-backdrop" id="voiceBackdrop"></div>
+<div class="sheet" id="voiceSheet" role="dialog" aria-modal="true" aria-labelledby="voiceTitle">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h3 id="voiceTitle">🎙️ 말로 1초 기록</h3>
+    <button class="close-btn" id="voiceClose" aria-label="닫기">✕</button>
+  </div>
+  <p class="sheet-sub" id="voiceSub">말하거나 문장을 적으면 시간·종류·양을 나눠 담아요. <b>오늘</b> 기록에 저장됩니다.</p>
+
+  <div class="mic-wrap">
+    <button class="mic-btn" id="voiceMic" type="button" aria-label="마이크로 말하기">🎙️</button>
+    <p class="mic-hint" id="voiceMicHint">마이크를 누르고 말해 보세요.</p>
+  </div>
+
+  <span class="sheet-label">말한 내용 · 직접 적어도 돼요</span>
+  <textarea id="voiceText" rows="2" placeholder="예: 아까 3시에 분유 200 먹었어" aria-label="음성으로 말한 내용 또는 직접 적은 문장"></textarea>
+
+  <div class="chips voice-ex" id="voiceExamples"></div>
+
+  <div class="vprev">
+    <div class="vprev-head">
+      <span class="vprev-title">이렇게 읽었어요</span>
+      <span class="vprev-badge" id="voiceBadge">기다리는 중</span>
+    </div>
+    <div class="vprev-row">
+      <span class="vprev-k">시간</span>
+      <input type="time" id="vTime" aria-label="기록 시간">
+    </div>
+    <div class="vprev-row" style="align-items:flex-start;">
+      <span class="vprev-k" style="padding-top:6px;">종류</span>
+      <div class="chips" id="vTypes">
+        <button class="chip" type="button" data-vtype="meal">이유식</button>
+        <button class="chip" type="button" data-vtype="milk">분유</button>
+        <button class="chip" type="button" data-vtype="snack">간식</button>
+        <button class="chip" type="button" data-vtype="diaper">기저귀</button>
+      </div>
+    </div>
+    <div class="vprev-row" id="vAmountRow">
+      <span class="vprev-k">양</span>
+      <input type="text" id="vAmount" placeholder="예: 150ml · 80g" aria-label="기록 양">
+    </div>
+    <div class="vprev-row" id="vStatusRow" hidden style="align-items:flex-start;">
+      <span class="vprev-k" style="padding-top:6px;">상태</span>
+      <div class="chips" id="vStatus">
+        <button class="chip" type="button" data-vstatus="소변">소변</button>
+        <button class="chip" type="button" data-vstatus="대변">대변</button>
+        <button class="chip" type="button" data-vstatus="소변+대변">소변+대변</button>
+      </div>
+    </div>
+    <div class="vprev-row" style="margin-bottom:0;">
+      <span class="vprev-k">메모</span>
+      <input type="text" id="vNote" placeholder="메모 (선택)" aria-label="기록 메모">
+    </div>
+    <p class="row-hint" id="voiceHint" style="margin:8px 0 0;">말에서 읽은 값이에요. 필요하면 고쳐 주세요.</p>
+  </div>
+
+  <div class="sheet-actions">
+    <button class="cancel-btn" id="voiceCancel">취소</button>
+    <button class="save-btn" id="voiceSave">이대로 기록하기</button>
+  </div>
+  <p class="vprev-note">현재는 체험용 규칙 파서로 동작 중 · 2단계에서 GPT/Gemini API 연결 시 어떤 말투도 자동 인식</p>
+</div>
+
+<!-- 로그인 · 가족 공유 (체험) 시트 -->
+<div class="sheet-backdrop" id="authBackdrop"></div>
+<div class="sheet" id="authSheet" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h3 id="authTitle">👤 로그인 · 가족 공유</h3>
+    <button class="close-btn" id="authClose" aria-label="닫기">✕</button>
+  </div>
+  <p class="sheet-sub" id="authSub">계정을 연결하면 남편·조부모와 같은 기록장을 함께 볼 수 있어요. 지금은 <b>체험용</b>이라 이 기기에만 저장됩니다.</p>
+
+  <div id="authGuest">
+    <span class="sheet-label">이메일</span>
+    <input type="email" id="authEmail" inputmode="email" autocomplete="email" placeholder="예: mom@example.com" style="margin-bottom:10px;" aria-label="로그인 이메일">
+    <button class="save-btn" id="authLoginBtn">이메일로 체험 로그인</button>
+    <button class="ghost-btn" id="authQuickBtn">비밀번호 없이 간편 체험 로그인</button>
+    <div class="auth-badge">🔒 체험용 로그인이라 비밀번호를 받지 않고, 로그인 상태도 <b>이 브라우저에만</b> 저장해요. 실제 계정·서버 연결은 다음 단계예요.</div>
+  </div>
+
+  <div id="authMember" hidden>
+    <div class="auth-row">
+      <div class="auth-avatar" id="authAvatar">나</div>
+      <div class="who">
+        <b id="authWho">계정</b>
+        <span id="authSince">체험 계정으로 로그인됨</span>
+      </div>
+      <button class="cancel-btn" id="authLogout" type="button">로그아웃</button>
+    </div>
+
+    <button class="save-btn" id="authInviteBtn" type="button">👨‍👩‍👧 가족(남편·조부모) 초대 코드 만들기</button>
+    <div class="code-box" id="authCodeBox" hidden>
+      <code id="authCode">····</code>
+      <button class="cancel-btn" id="authCodeCopy" type="button">복사</button>
+    </div>
+    <p class="row-hint" id="authCodeHint" hidden>이 코드를 남편·조부모에게 보내면 같은 기록장을 함께 볼 수 있어요. (체험용 코드라 실제 연결은 아직 안 돼요)</p>
+    <div class="auth-badge">☁️ 실제 <b>Supabase DB</b>를 연결하면 기기 간 실시간 동기화를 지원할 예정이에요. 지금은 이름·기록이 이 브라우저에만 저장됩니다.</div>
   </div>
 </div>
 
@@ -4172,6 +4513,509 @@
   try { if (sessionStorage.getItem('baby:gsub') === 'chk') gSub = 'chk'; } catch (e) {}
   setGSub(gSub);
 
+
+  /* ================= 🎙️ 말로 기록 (체험용 규칙 파서) ================= */
+  const VOICE_EXAMPLES = [
+    '아까 3시에 분유 200 먹었어',
+    '방금 이유식 150ml 잘 먹음',
+    '16:30 간식 사과퓨레 80g',
+    '기저귀 대변 갈았어'
+  ];
+
+  // 종류를 알아보는 낱말 — 문장에서 가장 앞에 나온 낱말로 종류를 정합니다.
+  const VOICE_TYPES = {
+    milk: ['분유', '우유', '수유', '모유', '젖병'],
+    meal: ['이유식', '진밥', '미음', '죽', '밥'],
+    snack: ['간식', '퓨레', '과자', '요거트', '요구르트', '과일', '빵'],
+    diaper: ['기저귀', '대변', '소변', '응가', '오줌', '쉬']
+  };
+
+  // 메모에서 덜어 낼 군더더기 말
+  const VOICE_STOP = [
+    '아까', '아까는', '방금', '금방', '지금', '막', '좀', '조금', '전', '에', '에서', '에다',
+    '그리고', '그럼', '먹었어', '먹었음', '먹음', '먹고', '먹어서', '먹여', '먹였어', '먹였음',
+    '마셨어', '마심', '마시고', '갈았어', '갈음', '쌌어', '갔어', '줬어', '줬음', '했어', '했음',
+    '하고', '해서', '잘', '다', '와', '랑', '이랑', '도', '쯤', '경', '번', '쯤에', '정도',
+    '주고', '주고서', '주었어', '먹이고', '먹여서', '바꿨어'
+  ];
+
+  // 메모에 남은 낱말 중 종류를 가리키는 낱말은 덜어 냅니다.
+  const VOICE_TYPE_WORDS = [];
+  Object.keys(VOICE_TYPES).forEach(k => VOICE_TYPE_WORDS.push.apply(VOICE_TYPE_WORDS, VOICE_TYPES[k]));
+
+  // 말한 문장에서 시간·종류·양·메모를 나눠 읽습니다. (데모용 규칙 파서)
+  function parseVoiceSentence(raw) {
+    const text = String(raw || '').replace(/\s+/g, ' ').trim();
+    const out = { text: text, time: nowTimeStr(), timeLabel: '', type: null, amount: '', note: '', missing: [] };
+    if (!text) { out.missing.push('type'); return out; }
+
+    let work = ' ' + text + ' ';
+    let m = null;
+    let hour = null;
+    let minute = 0;
+    let phrase = '';
+
+    // 1) 시간 — 오전/오후 N시, HH:MM, N시 M분/반, 숫자만 있으면 "지난번 그 시각"
+    if ((m = work.match(/(오전|아침|오후|점심|저녁|밤|낮)\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분|\s*반)?\s*(?:에|쯤|경)?/))) {
+      const pm = /오후|점심|저녁|밤|낮/.test(m[1]);
+      hour = (Number(m[2]) % 12) + (pm ? 12 : 0);
+      minute = m[3] ? Number(m[3]) : (/반/.test(m[0]) ? 30 : 0);
+      phrase = m[0];
+    } else if ((m = work.match(/(\d{1,2})\s*[:：]\s*(\d{1,2})\s*(?:에|쯤|경)?/))) {
+      hour = Number(m[1]);
+      minute = Number(m[2]);
+      phrase = m[0];
+    } else if ((m = work.match(/(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분|\s*반)?\s*(?:에|쯤|경)?/))) {
+      hour = Number(m[1]);
+      minute = m[2] ? Number(m[2]) : (/반/.test(m[0]) ? 30 : 0);
+      phrase = m[0];
+    }
+
+    if (hour !== null) {
+      hour = Math.max(0, Math.min(23, hour));
+      minute = Math.max(0, Math.min(59, minute));
+      // 오전/오후를 말하지 않았으면 지금보다 가까운 지난 시각으로 봅니다. (예: 지금 23시, "아까 3시" → 15:00)
+      if (!/오전|아침|오후|점심|저녁|밤|낮/.test(phrase) && !/[:：]/.test(phrase)) {
+        const now = new Date();
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        const cands = [hour, hour + 12].filter(h => h < 24);
+        const past = cands.filter(h => h * 60 + minute <= nowMin);
+        hour = past.length ? Math.max.apply(null, past) : Math.min.apply(null, cands);
+      }
+      out.time = `${pad(hour)}:${pad(minute)}`;
+      out.timeLabel = phrase.replace(/\s+/g, ' ').trim();
+      work = work.replace(phrase, ' ');
+    }
+
+    work = work.replace(/방금|금방|아까는|아까|조금\s*전|좀\s*전/g, ' ');
+
+    // 2) 종류
+    let found = null;
+    Object.keys(VOICE_TYPES).forEach(type => {
+      VOICE_TYPES[type].forEach(kw => {
+        const idx = work.indexOf(kw);
+        if (idx < 0) return;
+        if (!found || idx < found.idx || (idx === found.idx && kw.length > found.kw.length)) {
+          found = { type: type, kw: kw, idx: idx };
+        }
+      });
+    });
+    if (found) {
+      out.type = found.type;
+      work = work.replace(found.kw, ' ');
+    } else {
+      out.missing.push('type');
+    }
+
+    // 3) 양 (Nml · Ng) — 단위가 없으면 분유·이유식은 ml, 간식은 g로 봅니다.
+    const amountMatch = work.match(/(\d+(?:[.,]\d+)?)\s*(ml|mL|ML|cc|씨씨|밀리리터|그램|g|개)?/);
+    let amountText = '';
+    if (amountMatch) {
+      const n = parseFloat(String(amountMatch[1]).replace(',', '.'));
+      let unit = (amountMatch[2] || '').toLowerCase();
+      if (unit === 'cc' || unit === '씨씨' || unit === '밀리리터') unit = 'ml';
+      if (unit === '그램') unit = 'g';
+      if (isFinite(n)) {
+        const val = fmtNum(n);
+        if (unit) amountText = val + unit;
+        else if (out.type === 'milk' || out.type === 'meal') amountText = val + 'ml';
+        else if (out.type === 'snack') amountText = val + 'g';
+      }
+      work = work.replace(amountMatch[0], ' ');
+    }
+
+    // 4) 기저귀는 양 대신 상태(소변/대변)를 담습니다.
+    if (out.type === 'diaper') {
+      const poo = /대변|응가|똥/.test(text);
+      const pee = /소변|오줌|쉬/.test(text);
+      out.amount = poo && pee ? '소변+대변' : poo ? '대변' : pee ? '소변' : '';
+      if (!out.amount) out.missing.push('status');
+      work = work.replace(/대변|응가|똥|소변|오줌|쉬/g, ' ');
+    } else {
+      out.amount = amountText;
+      if (!out.amount) out.missing.push('amount');
+    }
+
+    // 5) 메모 — 남은 낱말에서 군더더기를 덜어 냅니다.
+    const good = /잘\s*먹|다\s*먹|완식|잘\s*마/.test(text);
+    let note = work
+      .replace(/[,，.!?~"'“”‘’]/g, ' ')
+      .split(/\s+/)
+      .filter(t => t && VOICE_STOP.indexOf(t) < 0 && VOICE_TYPE_WORDS.indexOf(t) < 0 && !/^[에을를이가은는도와랑좀전다]$/.test(t))
+      .join(' ');
+    note = note.replace(/([가-힣])(퓨레|요거트)/g, '$1 $2').trim();
+    if (good) note = note ? `${note} · 잘 먹음` : '잘 먹음';
+    out.note = note.slice(0, 60);
+    return out;
+  }
+
+  /* ---------- 말로 기록 시트 ---------- */
+  const voiceSheetEl = document.getElementById('voiceSheet');
+  const voiceBackdropEl = document.getElementById('voiceBackdrop');
+  const voiceTextEl = document.getElementById('voiceText');
+  const voiceSaveEl = document.getElementById('voiceSave');
+  const voiceBadgeEl = document.getElementById('voiceBadge');
+  const voiceHintEl = document.getElementById('voiceHint');
+  const micBtn = document.getElementById('voiceMic');
+  const micHintEl = document.getElementById('voiceMicHint');
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  let vState = { time: '', type: null, amount: '', note: '' };
+  let vParsed = null;
+  let recog = null;
+  let listening = false;
+  let micWatchdog = null;
+  let micHeard = false;
+
+  function syncVoicePreview() {
+    const isDiaper = vState.type === 'diaper';
+    document.getElementById('vTime').value = vState.time || '';
+    document.querySelectorAll('#vTypes .chip').forEach(c => {
+      c.classList.toggle('selected', c.dataset.vtype === vState.type);
+    });
+    document.getElementById('vAmountRow').hidden = isDiaper;
+    document.getElementById('vStatusRow').hidden = !isDiaper;
+    document.getElementById('vAmount').value = isDiaper ? '' : (vState.amount || '');
+    document.querySelectorAll('#vStatus .chip').forEach(c => {
+      c.classList.toggle('selected', isDiaper && c.dataset.vstatus === vState.amount);
+    });
+    document.getElementById('vNote').value = vState.note || '';
+
+    voiceSaveEl.disabled = !vState.type || (vState.type === 'diaper' && !vState.amount);
+    const hasText = !!voiceTextEl.value.trim();
+    voiceBadgeEl.classList.toggle('miss', hasText && !vState.type);
+    if (!hasText) {
+      voiceBadgeEl.textContent = '기다리는 중';
+      voiceHintEl.textContent = '예시를 눌러 보거나, 말한 문장을 직접 적어 보세요.';
+    } else if (!vState.type) {
+      voiceBadgeEl.textContent = '종류를 못 읽었어요';
+      voiceHintEl.textContent = '종류를 못 알아들었어요. 아래 종류에서 골라 주세요.';
+    } else if (isDiaper && !vState.amount) {
+      voiceBadgeEl.textContent = '상태만 고르면 돼요';
+      voiceHintEl.textContent = '소변·대변 중에 골라 주세요.';
+    } else if (!vState.amount) {
+      voiceBadgeEl.textContent = '양은 비워 둘게요';
+      voiceHintEl.textContent = '양을 못 읽었어요. 양을 적거나 그대로 저장해도 돼요.';
+    } else {
+      voiceBadgeEl.textContent = '읽었어요';
+      voiceHintEl.textContent = '말에서 읽은 값이에요. 필요하면 고쳐 주세요.';
+    }
+  }
+
+  function parseVoiceNow() {
+    const text = voiceTextEl.value;
+    if (!text.trim()) {
+      vParsed = null;
+      vState = { time: nowTimeStr(), type: null, amount: '', note: '' };
+    } else {
+      vParsed = parseVoiceSentence(text);
+      vState = { time: vParsed.time, type: vParsed.type, amount: vParsed.amount, note: vParsed.note };
+    }
+    syncVoicePreview();
+  }
+
+  function openVoiceSheet() {
+    document.getElementById('voiceSub').innerHTML =
+      '말하거나 문장을 적으면 시간·종류·양을 나눠 담아요. <b>' + escapeHtml(formatDateLabel(currentDate)) + '</b> 기록에 저장됩니다.';
+    voiceTextEl.value = '';
+    vParsed = null;
+    vState = { time: nowTimeStr(), type: null, amount: '', note: '' };
+    if (SpeechRec) {
+      micBtn.disabled = false;
+      micBtn.classList.remove('listening');
+      micHintEl.classList.remove('warn');
+      micHintEl.textContent = '마이크를 누르고 말해 보세요. (한국어)';
+    } else {
+      micBtn.disabled = true;
+      micHintEl.classList.add('warn');
+      micHintEl.textContent = '이 브라우저에서는 마이크 인식을 지원하지 않아요(아이폰 홈화면 앱 등). 아래에 문장을 적어 주세요.';
+    }
+    syncVoicePreview();
+    openSheetNow(voiceSheetEl, voiceBackdropEl);
+    setTimeout(() => { try { voiceTextEl.focus({ preventScroll: true }); } catch (e) {} }, 260);
+  }
+
+  function closeVoiceSheet() {
+    if (recog) { try { recog.abort(); } catch (e) {} }
+    listening = false;
+    micHeard = false;
+    clearTimeout(micWatchdog);
+    micBtn.classList.remove('listening');
+    closeSheetNow(voiceSheetEl, voiceBackdropEl);
+  }
+
+  document.getElementById('voiceBarBtn').addEventListener('click', openVoiceSheet);
+  document.getElementById('voiceClose').addEventListener('click', closeVoiceSheet);
+  document.getElementById('voiceCancel').addEventListener('click', closeVoiceSheet);
+  voiceBackdropEl.addEventListener('click', closeVoiceSheet);
+  voiceTextEl.addEventListener('input', parseVoiceNow);
+
+  document.getElementById('voiceExamples').innerHTML = VOICE_EXAMPLES.map(ex =>
+    `<button class="chip" type="button" data-ex="${escapeHtml(ex)}">${escapeHtml(ex)}</button>`
+  ).join('');
+  document.getElementById('voiceExamples').addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    document.querySelectorAll('#voiceExamples .chip').forEach(c => c.classList.toggle('selected', c === btn));
+    voiceTextEl.value = btn.dataset.ex;
+    parseVoiceNow();
+  });
+
+  document.getElementById('vTime').addEventListener('change', () => {
+    vState.time = document.getElementById('vTime').value || nowTimeStr();
+  });
+  document.getElementById('vAmount').addEventListener('input', () => {
+    vState.amount = document.getElementById('vAmount').value.trim();
+    syncVoicePreview();
+  });
+  document.getElementById('vNote').addEventListener('input', () => {
+    vState.note = document.getElementById('vNote').value;
+  });
+
+  document.getElementById('vTypes').addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    const next = btn.dataset.vtype;
+    if (vState.type !== next) {
+      // 종류를 바꾸면 양·상태는 새 종류에 맞게 비웁니다.
+      vState.amount = '';
+    }
+    vState.type = next;
+    syncVoicePreview();
+  });
+  document.getElementById('vStatus').addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    vState.amount = btn.dataset.vstatus;
+    syncVoicePreview();
+  });
+
+  voiceSaveEl.addEventListener('click', () => {
+    if (!vState.type) { toast('종류를 골라 주세요'); return; }
+    const type = vState.type;
+    const time = document.getElementById('vTime').value || nowTimeStr();
+    const amount = type === 'diaper'
+      ? vState.amount
+      : (document.getElementById('vAmount').value.trim() || vState.amount);
+    const note = document.getElementById('vNote').value.trim();
+    const entry = { date: currentDate, time: time, type: type, amount: amount, note: note };
+    const key = `log:${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    try { localStorage.setItem(key, JSON.stringify(entry)); }
+    catch (e) { toast('이 브라우저에 저장하지 못했어요'); return; }
+    closeVoiceSheet();
+    render();
+    if (currentTab === 'month') renderMonth();
+    toast(`${NAMES[type]} 기록을 저장했어요`);
+  });
+
+  micBtn.addEventListener('click', () => {
+    if (!SpeechRec) return;
+    if (listening) {
+      try { recog.stop(); } catch (e) {}
+      listening = false;
+      clearTimeout(micWatchdog);
+      micBtn.classList.remove('listening');
+      micHintEl.classList.remove('warn');
+      micHintEl.textContent = '듣기를 멈췄어요. 마이크를 다시 누르면 이어서 들을 수 있어요.';
+      return;
+    }
+    try {
+      recog = new SpeechRec();
+      recog.lang = 'ko-KR';
+      recog.interimResults = true;
+      recog.continuous = false;
+      recog.maxAlternatives = 1;
+      micHeard = false;
+      recog.onstart = () => {
+        micHeard = true;
+        listening = true;
+        micBtn.classList.add('listening');
+        micHintEl.classList.remove('warn');
+        micHintEl.textContent = '듣고 있어요… 말을 마치면 자동으로 멈춰요.';
+      };
+      recog.onresult = e => {
+        micHeard = true;
+        let txt = '';
+        for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+        txt = txt.trim();
+        if (!txt) return;
+        voiceTextEl.value = txt;
+        parseVoiceNow();
+        const last = e.results[e.results.length - 1];
+        if (last && last.isFinal) {
+          micHintEl.classList.remove('warn');
+          micHintEl.textContent = `이렇게 들었어요: “${txt}”`;
+        }
+      };
+      recog.onerror = ev => {
+        listening = false;
+        clearTimeout(micWatchdog);
+        micBtn.classList.remove('listening');
+        micHintEl.classList.add('warn');
+        if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) {
+          micHintEl.textContent = '마이크 권한이 막혀 있어요. 브라우저에서 마이크를 허용하거나 아래에 문장을 적어 주세요.';
+        } else {
+          micHintEl.textContent = '마이크 인식을 켜지 못했어요(환경에 따라 안 될 수 있어요). 아래에 문장을 적어 주세요.';
+        }
+      };
+      recog.onend = () => {
+        listening = false;
+        clearTimeout(micWatchdog);
+        micBtn.classList.remove('listening');
+      };
+      recog.start();
+      // 바로 반응이 보이게 하고, 5초 동안 아무 응답이 없으면 안내로 바꿉니다.
+      listening = true;
+      micBtn.classList.add('listening');
+      micHintEl.classList.remove('warn');
+      micHintEl.textContent = '듣고 있어요… 말을 마치면 자동으로 멈춰요.';
+      clearTimeout(micWatchdog);
+      micWatchdog = setTimeout(() => {
+        if (micHeard) return;
+        listening = false;
+        micBtn.classList.remove('listening');
+        micHintEl.classList.add('warn');
+        micHintEl.textContent = '마이크가 응답하지 않아요. 브라우저에서 마이크를 허용했는지 확인하거나 아래에 문장을 적어 주세요.';
+        try { recog.abort(); } catch (e) {}
+      }, 5000);
+    } catch (e) {
+      listening = false;
+      clearTimeout(micWatchdog);
+      micBtn.classList.remove('listening');
+      micHintEl.classList.add('warn');
+      micHintEl.textContent = '마이크를 켜지 못했어요. 아래에 문장을 적어 주세요.';
+    }
+  });
+
+  /* ================= 👤 로그인 · 가족 공유 (체험) ================= */
+  const AUTH_KEY = 'demo:auth';
+  const PERSON_SVG = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20.2c0-3.6 3.2-5.6 7.2-5.6s7.2 2 7.2 5.6"/></svg>';
+  const authSheetEl = document.getElementById('authSheet');
+  const authBackdropEl = document.getElementById('authBackdrop');
+
+  function readAuth() {
+    try {
+      const v = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+      if (v && typeof v === 'object' && typeof v.email === 'string' && v.email.trim()) return v;
+    } catch (e) {}
+    return null;
+  }
+
+  let AUTH = readAuth();
+
+  function saveAuth(next) {
+    AUTH = next && next.email ? next : null;
+    try {
+      if (AUTH) localStorage.setItem(AUTH_KEY, JSON.stringify(AUTH));
+      else localStorage.removeItem(AUTH_KEY);
+    } catch (e) {}
+    renderAuthState();
+  }
+
+  function renderAuthState() {
+    const btn = document.getElementById('accountBtn');
+    const face = document.getElementById('acctFace');
+    const on = !!AUTH;
+    btn.classList.toggle('on', on);
+    if (on) {
+      face.textContent = (AUTH.email.replace(/[^a-zA-Z0-9가-힣]/g, '')[0] || '나').toUpperCase();
+      btn.setAttribute('aria-label', `${AUTH.email} 계정 · 가족 공유`);
+    } else {
+      face.innerHTML = PERSON_SVG;
+      btn.setAttribute('aria-label', '로그인 · 가족 공유 체험');
+    }
+    document.getElementById('authGuest').hidden = on;
+    document.getElementById('authMember').hidden = !on;
+    if (!on) return;
+    document.getElementById('authWho').textContent = AUTH.email;
+    document.getElementById('authAvatar').textContent = (AUTH.email.replace(/[^a-zA-Z0-9가-힣]/g, '')[0] || '나').toUpperCase();
+    document.getElementById('authSince').textContent = AUTH.since
+      ? `체험 로그인 · ${new Date(AUTH.since).getFullYear()}.${pad(new Date(AUTH.since).getMonth() + 1)}.${pad(new Date(AUTH.since).getDate())}`
+      : '체험 계정으로 로그인됨';
+    const hasCode = !!AUTH.code;
+    document.getElementById('authCodeBox').hidden = !hasCode;
+    document.getElementById('authCodeHint').hidden = !hasCode;
+    if (hasCode) document.getElementById('authCode').textContent = AUTH.code;
+  }
+
+  function openAuthSheet() {
+    renderAuthState();
+    openSheetNow(authSheetEl, authBackdropEl);
+  }
+
+  function closeAuthSheet() {
+    closeSheetNow(authSheetEl, authBackdropEl);
+  }
+
+  function demoLogin(email) {
+    const e = String(email || '').trim();
+    saveAuth({ email: e, since: Date.now() });
+    document.getElementById('authEmail').value = '';
+    toast(`${e} 계정으로 로그인했어요 (체험)`);
+  }
+
+  function makeInviteCode() {
+    const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const pick = n => {
+      let s = '';
+      for (let i = 0; i < n; i++) s += ALPHA[Math.floor(Math.random() * ALPHA.length)];
+      return s;
+    };
+    return `BABY-${pick(4)}-${pick(4)}`;
+  }
+
+  document.getElementById('accountBtn').addEventListener('click', openAuthSheet);
+  document.getElementById('authClose').addEventListener('click', closeAuthSheet);
+  authBackdropEl.addEventListener('click', closeAuthSheet);
+
+  document.getElementById('authLoginBtn').addEventListener('click', () => {
+    const email = document.getElementById('authEmail').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      toast('이메일 주소를 확인해 주세요');
+      document.getElementById('authEmail').focus();
+      return;
+    }
+    demoLogin(email);
+  });
+  document.getElementById('authEmail').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('authLoginBtn').click(); }
+  });
+  document.getElementById('authQuickBtn').addEventListener('click', () => demoLogin('demo@baby-log.app'));
+
+  document.getElementById('authLogout').addEventListener('click', () => {
+    saveAuth(null);
+    toast('로그아웃했어요');
+  });
+
+  document.getElementById('authInviteBtn').addEventListener('click', () => {
+    if (!AUTH) return;
+    const code = makeInviteCode();
+    saveAuth(Object.assign({}, AUTH, { code: code }));
+    toast('가족 초대 코드를 만들었어요 (체험)');
+  });
+
+  document.getElementById('authCodeCopy').addEventListener('click', () => {
+    if (!AUTH || !AUTH.code) return;
+    const code = AUTH.code;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(
+          () => toast('초대 코드를 복사했어요'),
+          () => toast('코드를 길게 눌러 복사해 주세요')
+        );
+        return;
+      }
+    } catch (e) {}
+    toast('코드를 길게 눌러 복사해 주세요');
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (voiceSheetEl.classList.contains('open')) closeVoiceSheet();
+    else if (authSheetEl.classList.contains('open')) closeAuthSheet();
+  });
+
+  renderAuthState();
 
   /* ================= 공통 ================= */
   let toastTimer = null;
