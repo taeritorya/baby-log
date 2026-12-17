@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="육아 기록장">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F49C85"/>
+      <stop offset="1" stop-color="#D6654C"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" ry="116" fill="url(#bg)"/>
+  <g>
+    <!-- 젖꼭지 -->
+    <rect x="233" y="136" width="46" height="56" rx="23" fill="#FFFAF3"/>
+    <!-- 캡 -->
+    <rect x="211" y="177" width="90" height="51" rx="16" fill="#FFEEE0"/>
+    <!-- 몸통 -->
+    <rect x="181" y="215" width="150" height="198" rx="43" fill="#FFFAF3"/>
+    <!-- 눈금 -->
+    <rect x="211" y="279" width="48" height="11" rx="5.5" fill="#E07A5F"/>
+    <rect x="211" y="314" width="48" height="11" rx="5.5" fill="#E07A5F"/>
+    <rect x="211" y="349" width="33" height="11" rx="5.5" fill="#E07A5F"/>
+  </g>
+</svg>

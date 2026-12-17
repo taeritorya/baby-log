@@ -1,0 +1,4205 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>육아 기록장</title>
+<meta name="description" content="이유식·분유·수면·기저귀 기록부터 예방접종과 건강검진 일정, 성장 곡선, 첫 순간까지 한곳에 남기는 육아 기록장입니다.">
+<meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1917" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="육아 기록장">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --card: #FFFFFF;
+    --card-soft: #F3EDE3;
+    --text: #2B2520;
+    --muted: #7E7368;
+    --border: #E8DFD1;
+    --meal: #E07A5F;
+    --meal-bg: #FDF0EC;
+    --milk: #4A90E2;
+    --milk-bg: #EDF4FC;
+    --sleep: #7B68EE;
+    --sleep-bg: #F1EEFC;
+    --snack: #E9B44C;
+    --snack-ink: #A97510;
+    --snack-bg: #FDF4DC;
+    --diaper: #52B788;
+    --diaper-bg: #ECF7F1;
+    --diaper-ink: #6E8B7E;
+    --accent: #E07A5F;
+    --accent-ink: #B4503A;
+    --age-ink: #A84A30;
+    --age-border: rgba(224, 122, 95, 0.28);
+    --vac: #4E7D6A;
+    --vac-bg: #EDF5F0;
+    --vac-ink: #3A6353;
+    --grow: #3F8F86;
+    --grow-bg: #E9F5F2;
+    --grow-ink: #2C6D65;
+    --mile: #C96A8C;
+    --mile-bg: #FBEEF3;
+    --mile-ink: #A44E6E;
+    --shadow: 0 2px 10px rgba(43, 37, 32, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1B1917;
+      --card: #262320;
+      --card-soft: #312D29;
+      --text: #F4EFE8;
+      --muted: #A69B8F;
+      --border: #3B3530;
+      --meal-bg: rgba(224, 122, 95, 0.16);
+      --milk-bg: rgba(74, 144, 226, 0.16);
+      --sleep-bg: rgba(123, 104, 238, 0.16);
+      --snack-ink: #F0C86A;
+      --snack-bg: rgba(233, 180, 76, 0.16);
+      --diaper-bg: rgba(82, 183, 136, 0.16);
+      --diaper-ink: #9FC4B2;
+      --age-ink: #F2A089;
+      --age-border: rgba(224, 122, 95, 0.38);
+      --accent-ink: #F2A089;
+      --vac-bg: rgba(78, 125, 106, 0.2);
+      --vac-ink: #9EC9B4;
+      --grow: #52ABA0;
+      --grow-bg: rgba(82, 171, 160, 0.18);
+      --grow-ink: #8FCFC4;
+      --mile: #DA7EA0;
+      --mile-bg: rgba(218, 126, 160, 0.18);
+      --mile-ink: #F0A8C0;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px 16px calc(28px + env(safe-area-inset-bottom));
+    min-width: 0;
+  }
+
+  /* ---------- header ---------- */
+  .app-head { margin-bottom: 10px; }
+  .head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .app-title {
+    font-size: 24px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.5px;
+    line-height: 1.25;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .app-title .egg { font-size: 19px; }
+  .gear-btn {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .gear-btn:active { transform: scale(0.96); }
+  .set-tip {
+    margin: 2px 0 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+    background: var(--card-soft);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .set-tip b { color: var(--text); }
+  .app-sub {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+  .app-sub b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .app-sub .dotsep { opacity: 0.4; margin: 0 5px; }
+
+  /* ---------- segmented tabs ---------- */
+  .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    background: var(--bg);
+    padding: 6px 0 9px;
+    margin: 0 0 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    min-width: 64px;
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    padding: 7px 2px 6px;
+    border-radius: 13px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .tab .tab-ico { font-size: 15px; line-height: 1.1; }
+  .tab.active {
+    background: var(--card);
+    border-color: var(--border);
+    color: var(--accent-ink);
+    box-shadow: var(--shadow);
+  }
+  .tab:active { background: var(--card-soft); }
+  .panel[hidden] { display: none; }
+
+  /* ---------- day tab: date row ---------- */
+  .day-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 10px;
+    margin-bottom: 12px;
+  }
+  .age-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px 6px;
+    min-width: 0;
+  }
+  .age-badge {
+    font-family: "JetBrains Mono", Pretendard, sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--age-ink);
+    background: var(--meal-bg);
+    border: 1px solid var(--age-border);
+    border-radius: 999px;
+    padding: 3px 9px 2px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.2px;
+  }
+  .age-month {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+    letter-spacing: -0.1px;
+  }
+  .age-month b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .age-pre { font-size: 12.5px; color: var(--muted); }
+  .date-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 8px;
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+  }
+  .date-nav button {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 15px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .date-nav button:active { background: var(--card-soft); }
+  .date-label {
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 62px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 359px) {
+    .day-top { grid-template-columns: minmax(0, 1fr); }
+    .date-nav { justify-content: space-between; }
+    .date-nav .date-label { flex: 1 1 auto; min-width: 0; }
+  }
+
+  /* Today's total intake card */
+  .intake-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 14px 15px 12px 19px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .intake-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: linear-gradient(180deg, var(--milk), var(--meal));
+  }
+  .intake-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin-bottom: 2px;
+  }
+  .intake-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .intake-cnt {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--card-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .intake-total {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    margin: 2px 0 10px;
+    font-family: Jua, Pretendard, sans-serif;
+    line-height: 1.2;
+  }
+  .intake-total .num {
+    font-size: 34px;
+    letter-spacing: -0.8px;
+    color: var(--milk);
+    background: linear-gradient(95deg, var(--milk) 5%, var(--meal) 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .intake-total .unit {
+    font-family: Pretendard, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-left: 3px;
+  }
+  .intake-note {
+    display: none;
+    margin: 8px 0 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .intake-parts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-top: 1px dashed var(--border);
+    padding-top: 10px;
+  }
+  .intake-part {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .intake-part .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .intake-part.milk .dot { background: var(--milk); }
+  .intake-part.meal .dot { background: var(--meal); }
+  .intake-part .part-label { font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .intake-part .part-cnt { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .intake-part .part-val {
+    margin-left: auto;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  /* Summary grid */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media (min-width: 560px) {
+    .summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 13px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .stat-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    min-width: 0;
+  }
+  .stat-top span { min-width: 0; }
+  .stat-val { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .stat-card.snack {
+    background: linear-gradient(170deg, var(--snack-bg) 0%, var(--card) 72%);
+    border-color: rgba(233, 180, 76, 0.5);
+  }
+  .stat-card.snack .stat-top { color: var(--snack-ink); font-weight: 600; }
+  .stat-card.snack .stat-val { color: var(--snack-ink); }
+
+  /* Quick add buttons */
+  .quick-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 8px 2px; }
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .qbtn {
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 16px;
+    padding: 12px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.08s ease;
+    font-family: inherit;
+  }
+  .qbtn:active { transform: scale(0.96); }
+  .qbtn .ico { font-size: 22px; }
+  .qbtn .lbl { font-size: 12px; font-weight: 600; }
+  .qbtn.active { border-color: var(--accent); background: var(--card-soft); }
+
+  /* Inline composer panel */
+  .composer {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .composer.show { display: block; }
+  .composer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .composer-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
+  .close-btn {
+    border: none;
+    background: var(--card-soft);
+    color: var(--muted);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .chip.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .row-inputs {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  input[type="time"], input[type="text"], input[type="number"], input[type="date"] {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 14px;
+    font-family: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="date"] { min-height: 40px; }
+  .save-btn {
+    width: 100%;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 12px;
+    padding: 11px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .save-btn:active { filter: brightness(0.95); }
+
+  /* Timeline */
+  .timeline-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 2px 10px;
+  }
+  .timeline-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+  .ask-link {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    background: var(--meal-bg);
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    border: 0;
+    font-family: inherit;
+    line-height: 1.4;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .ask-link:active { opacity: 0.7; }
+  .timeline { display: flex; flex-direction: column; gap: 8px; }
+  .entry {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 11px 13px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+  }
+  .entry-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .badge.meal { background: var(--meal-bg); }
+  .badge.milk { background: var(--milk-bg); }
+  .badge.sleep { background: var(--sleep-bg); }
+  .badge.snack { background: var(--snack-bg); }
+  .badge.diaper { background: var(--diaper-bg); }
+  .diaper-ico { display: block; flex-shrink: 0; }
+  .stat-top .diaper-ico { width: 18px; height: 12.2px; }
+  .qbtn .ico .diaper-ico { width: 26px; height: 17.6px; }
+  .badge .diaper-ico { width: 24px; height: 16.3px; }
+  #compTitle { display: flex; align-items: center; gap: 6px; }
+  #compTitle .diaper-ico { width: 20px; height: 13.5px; }
+  .entry-body { min-width: 0; }
+  .entry-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .entry-time { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .entry-note {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .entry:active { background: var(--card-soft); }
+  .entry-actions { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+  .edit-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .edit-btn:active { background: var(--card-soft); }
+  .del-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .del-btn:active { background: var(--card-soft); }
+  .del-btn.confirming { color: #C0453A; font-weight: 700; }
+
+  /* ---------- month tab ---------- */
+  .month-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 8px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .mnav {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 17px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .mnav:active { background: var(--card-soft); }
+  .mnav[disabled] { opacity: 0.25; }
+  .mnav-label {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 17px;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+  }
+  .mnav-label .yr { font-size: 13px; color: var(--muted); font-family: Pretendard, sans-serif; font-weight: 600; }
+
+  .m-sum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+  @media (min-width: 560px) { .m-sum { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .m-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 10px 12px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .m-card .k {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .m-card .v { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .m-card .s { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .m-card .swatch { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .m-card.milk .v { color: var(--milk); }
+  .m-card.meal .v { color: var(--meal); }
+  .m-card.snack { background: linear-gradient(165deg, var(--snack-bg) 0%, var(--card) 78%); border-color: rgba(233,180,76,0.45); }
+  .m-card.snack .v { color: var(--snack-ink); }
+
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 12px 8px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .chart-cap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .chart-cap .lg { display: flex; align-items: center; gap: 9px; }
+  .chart-cap .lg i { display: inline-flex; align-items: center; gap: 3px; font-style: normal; }
+  .chart-cap .lg em { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
+  .chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 66px;
+    padding: 0 0 1px;
+  }
+  .cbar {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 1px;
+    height: 100%;
+  }
+  .cbar .seg { border-radius: 2px 2px 1px 1px; min-height: 0; }
+  .cbar .seg.milk { background: var(--milk); opacity: 0.85; }
+  .cbar .seg.meal { background: var(--meal); opacity: 0.9; }
+  .cbar .seg.zero { background: var(--border); height: 2px; border-radius: 1px; }
+  .cbar.today .seg { outline: 1px solid var(--text); outline-offset: 0; border-radius: 2px; }
+  .chart-axis {
+    display: flex;
+    justify-content: space-between;
+    font-family: "JetBrains Mono", Pretendard, sans-serif;
+    font-size: 9.5px;
+    color: var(--muted);
+    margin-top: 3px;
+    padding: 0 1px;
+  }
+
+  .ltable-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 6px 10px 8px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .ltable-head, .lrow, .lrow-total {
+    display: grid;
+    grid-template-columns: 46px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);
+    align-items: center;
+    gap: 4px;
+  }
+  .ltable-head {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 6px 0 5px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+  }
+  .ltable-head .c0 { text-align: left; }
+  .lrow {
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .lrow:last-child { border-bottom: none; }
+  .lrow .c0 {
+    text-align: left;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  .lrow .c0 em { font-style: normal; font-size: 9.5px; font-weight: 600; color: var(--muted); }
+  .lrow .tot { font-weight: 700; }
+  .lrow .zero { color: var(--muted); opacity: 0.6; }
+  .lrow-total {
+    padding: 8px 0 4px;
+    border-top: 1px solid var(--border);
+    margin-top: 2px;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .lrow-total .c0 { text-align: left; }
+  .ltable-note { font-size: 11px; color: var(--muted); margin: 2px 0 0; line-height: 1.4; }
+
+  .export-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .xbtn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 11px 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .xbtn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .xbtn:active { transform: scale(0.985); }
+  .ask-wide {
+    display: block;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    background: var(--meal-bg);
+    border-radius: 12px;
+    padding: 9px 10px;
+    margin-bottom: 4px;
+  }
+
+  /* ---------- vaccine tab ---------- */
+  .vc-next {
+    position: relative;
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 13px 14px 12px 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .vc-next::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 5px;
+    background: linear-gradient(180deg, var(--vac), var(--milk));
+  }
+  .vc-next .k { font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.1px; }
+  .vc-next .n {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 19px;
+    line-height: 1.25;
+    margin: 3px 0 2px;
+    word-break: keep-all;
+  }
+  .vc-next .d { font-size: 12px; color: var(--muted); }
+  .vc-next .d b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .vc-prog {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--border);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .vc-prog .bar { flex: 1 1 auto; height: 6px; border-radius: 999px; background: var(--card-soft); overflow: hidden; min-width: 40px; }
+  .vc-prog .bar i { display: block; height: 100%; width: 0; background: var(--vac); border-radius: 999px; transition: width 0.3s ease; }
+  .vc-prog b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .filter-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .fchip {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .fchip.active { background: var(--vac-bg); border-color: var(--vac); color: var(--vac-ink); }
+
+  .vgroup {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 14px 2px 6px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .vgroup::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--border); }
+
+  .vitem {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    text-align: left;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 11px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text);
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .vitem:active { background: var(--card-soft); }
+  .vdot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    color: transparent;
+    flex-shrink: 0;
+  }
+  .vitem.done .vdot { background: var(--vac); border-color: var(--vac); color: #fff; }
+  .vitem.soon .vdot { border-color: var(--accent); box-shadow: 0 0 0 3px var(--meal-bg); }
+  .vmain { min-width: 0; }
+  .vname {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.2px;
+  }
+  .vitem.done .vname { color: var(--muted); }
+  .vmeta {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+  .vpill {
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 3px 8px 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.2px;
+  }
+  .vpill.done { background: var(--vac-bg); color: var(--vac-ink); }
+  .vpill.soon { background: var(--accent); color: #fff; }
+  .vpill.later { background: var(--card-soft); color: var(--muted); }
+  .vpill.none { background: var(--card-soft); color: var(--muted); }
+  .vpill.wait { background: var(--card-soft); color: var(--muted); }
+
+  .add-vac {
+    width: 100%;
+    border: 1px dashed var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 14px;
+    padding: 11px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 12px 0 6px;
+  }
+  .add-vac:active { background: var(--card-soft); }
+  .vac-form {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 13px;
+    margin: 8px 0 4px;
+    box-shadow: var(--shadow);
+  }
+  .vac-form h4 { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
+  .vac-form input { margin-bottom: 8px; }
+  .vac-src {
+    font-size: 10.5px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 14px 2px 0;
+  }
+
+  /* ---------- 성장 기록 · 건강검진 · 첫 순간 ---------- */
+  .subseg {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 12px;
+  }
+  .sseg {
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    padding: 8px 4px;
+    border-radius: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sseg.active { background: var(--card); color: var(--grow-ink); box-shadow: var(--shadow); }
+
+  .pchip {
+    font-size: 10.5px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 2px 7px 1px;
+    background: var(--grow-bg);
+    color: var(--grow-ink);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.2px;
+  }
+  .pchip.soft { background: var(--snack-bg); color: var(--snack-ink); }
+  .pchip.warn { background: var(--meal-bg); color: var(--accent-ink); }
+
+  .g-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 13px 14px 12px 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .g-hero::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 5px;
+    background: linear-gradient(180deg, var(--grow), var(--milk));
+  }
+  .g-hero.mile::before { background: linear-gradient(180deg, var(--mile), var(--snack)); }
+  .g-hero .k { font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.1px; }
+  .g-hero .n {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 19px;
+    line-height: 1.25;
+    margin: 3px 0 2px;
+    word-break: keep-all;
+  }
+  .g-hero .d { font-size: 12px; color: var(--muted); line-height: 1.5; word-break: keep-all; }
+  .g-hero .d b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .g-nums {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 9px;
+  }
+  .g-num { min-width: 0; }
+  .g-num .u2 {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+  .g-num .v {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 21px;
+    line-height: 1.1;
+    letter-spacing: -0.4px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .g-num .v .un {
+    font-family: Pretendard, sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-left: 1px;
+  }
+  .g-num .p { display: block; margin-top: 3px; }
+  .g-num.dim .v { color: var(--muted); opacity: 0.45; }
+  .g-when {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    font-size: 11.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+  }
+  .g-when b { color: var(--text); }
+
+  .gchips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .gchip {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    letter-spacing: -0.2px;
+  }
+  .gchip.active { background: var(--grow-bg); border-color: var(--grow); color: var(--grow-ink); }
+
+  .gchart-wrap { width: 100%; min-width: 0; }
+  .gchart-wrap svg { display: block; width: 100%; height: auto; }
+  .gref {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 7px 0 0;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+  }
+  .gref b { color: var(--text); font-weight: 700; }
+
+  .grow-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 10px 12px;
+    margin-bottom: 7px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    min-width: 0;
+  }
+  .grow-item:active { background: var(--card-soft); }
+  .grow-date { flex-shrink: 0; width: 42px; text-align: center; }
+  .grow-date .dd {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 15px;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.3px;
+  }
+  .grow-date .dp {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    margin-top: 1px;
+  }
+  .grow-body { flex: 1 1 auto; min-width: 0; }
+  .grow-vals { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 7px; }
+  .gv {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .gv b { font-size: 13.5px; color: var(--text); font-weight: 700; }
+  .gv .u3 { font-size: 10px; font-weight: 700; color: var(--muted); }
+  .grow-memo {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .grow-acts { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; }
+
+  .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .g3 > div { min-width: 0; }
+  .g3 label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin: 0 0 4px 2px; white-space: nowrap; }
+  .g3 input { padding: 8px 9px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .row-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: -2px 0 10px;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+  }
+  .row-hint b { color: var(--text); }
+  textarea {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 14px;
+    font-family: inherit;
+    line-height: 1.45;
+    min-height: 66px;
+    resize: vertical;
+  }
+
+  .chk-item { margin-bottom: 6px; }
+  .vitem .vmeta + .vmeta { margin-top: 1px; }
+
+  .mile-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 11px 12px 11px 14px;
+    margin-bottom: 7px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    min-width: 0;
+  }
+  .mile-item::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 13px; bottom: 13px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--mile);
+    opacity: 0.5;
+  }
+  .mile-item:active { background: var(--card-soft); }
+  .mile-badge {
+    flex-shrink: 0;
+    width: 46px;
+    min-height: 46px;
+    border-radius: 14px;
+    background: var(--mile-bg);
+    color: var(--mile-ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 13px;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .mile-badge small {
+    font-family: Pretendard, sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    opacity: 0.85;
+    letter-spacing: -0.2px;
+  }
+  .mile-body { flex: 1 1 auto; min-width: 0; }
+  .mile-name { font-size: 14px; font-weight: 700; letter-spacing: -0.2px; word-break: keep-all; }
+  .mile-meta { font-size: 11.5px; color: var(--muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .nw { white-space: nowrap; }
+  .mile-memo { font-size: 12px; margin-top: 4px; opacity: 0.85; word-break: keep-all; }
+  .mile-todo { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .mtodo {
+    border: 1px dashed var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 7px 12px 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    letter-spacing: -0.2px;
+    max-width: 100%;
+  }
+  .mtodo:active { background: var(--card-soft); }
+  .mtodo .win { font-size: 10px; font-weight: 700; opacity: 0.65; white-space: nowrap; }
+
+  /* 성장 곡선 SVG */
+  .g-grid { stroke: var(--border); stroke-width: 1; }
+  .g-txt { fill: var(--muted); font-size: 8.5px; font-family: "JetBrains Mono", Pretendard, monospace; }
+  .g-band-outer { fill: var(--grow); opacity: 0.15; }
+  .g-band-inner { fill: var(--grow); opacity: 0.24; }
+  .g-mid { fill: none; stroke: var(--grow); stroke-width: 1.1; stroke-dasharray: 4 4; opacity: 0.9; }
+  .g-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .g-dot { fill: var(--accent); stroke: var(--card); stroke-width: 1.6; }
+
+  /* 좁은 화면: 5개 탭이 한 줄에 들어가게 */
+  @media (max-width: 389px) {
+    .tab { min-width: 48px; font-size: 10.5px; padding: 6px 1px 5px; letter-spacing: -0.4px; }
+    .tab .tab-ico { font-size: 14px; }
+    .tabs { gap: 3px; }
+  }
+  .vitem.soon {
+    border-color: var(--age-border);
+    background: linear-gradient(175deg, var(--meal-bg) 0%, var(--card) 72%);
+  }
+  .g-hero.mile .vc-prog .bar i { background: var(--mile); }
+
+  .sheet-sub { word-break: keep-all; }
+
+  .toggle-row .ts { word-break: keep-all; }
+  /* ---------- sheets ---------- */
+  body.sheet-open { overflow: hidden; }
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 19, 15, 0.44);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 40;
+  }
+  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: min(560px, 100%);
+    margin: 0 auto;
+    max-height: 88vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 22px 22px 0 0;
+    padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 30px rgba(43, 37, 32, 0.18);
+    transform: translateY(103%);
+    visibility: hidden;
+    transition: transform 0.26s cubic-bezier(0.22, 0.9, 0.3, 1), visibility 0s linear 0.26s;
+    z-index: 41;
+  }
+  .sheet.open {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform 0.26s cubic-bezier(0.22, 0.9, 0.3, 1), visibility 0s;
+  }
+  .sheet-grab { width: 38px; height: 4px; border-radius: 999px; background: var(--border); margin: 2px auto 10px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 2px; }
+  .sheet-head h3 { margin: 0; font-size: 16px; font-weight: 700; min-width: 0; }
+  .sheet-sub { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+  .sheet-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 6px 2px; }
+  .sheet-actions { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; margin-top: 4px; }
+  .cancel-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    border-radius: 12px;
+    padding: 11px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cancel-btn:active { background: var(--card-soft); }
+  .ghost-btn {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 10px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .vac-note {
+    background: var(--card-soft);
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 0 0 12px;
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .toggle-row .tl { font-size: 13.5px; font-weight: 700; }
+  .toggle-row .ts { font-size: 11.5px; color: var(--muted); }
+  .switch {
+    position: relative;
+    width: 50px;
+    height: 29px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card-soft);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    transition: transform 0.18s ease;
+  }
+  .switch.on { background: var(--vac); border-color: var(--vac); }
+  .switch.on::after { transform: translateX(21px); }
+
+  .empty {
+    text-align: center;
+    padding: 28px 16px;
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 16px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .sumtext {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 13px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+    -webkit-user-select: text;
+    user-select: text;
+    font-variant-numeric: tabular-nums;
+    max-height: 46vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tip { margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 14px);
+    background: rgba(43, 37, 32, 0.94);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 60;
+    max-width: min(88vw, 420px);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app-head">
+    <div class="head-row">
+      <h1 class="app-title"><span class="egg" aria-hidden="true">🐣</span><span>육아 기록장</span></h1>
+      <button class="gear-btn" id="gearBtn" type="button" aria-label="아이 이름과 생일 설정">⚙️</button>
+    </div>
+    <p class="app-sub" id="headSub"></p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="기록장 탭">
+    <button class="tab active" data-tab="day" role="tab" aria-selected="true" aria-controls="panelDay"><span class="tab-ico">📅</span><span>하루 기록</span></button>
+    <button class="tab" data-tab="month" role="tab" aria-selected="false" aria-controls="panelMonth"><span class="tab-ico">📊</span><span>월간 먹은량</span></button>
+    <button class="tab" data-tab="vac" role="tab" aria-selected="false" aria-controls="panelVac"><span class="tab-ico">💉</span><span>예방접종</span></button>
+    <button class="tab" data-tab="grow" role="tab" aria-selected="false" aria-controls="panelGrow"><span class="tab-ico">📏</span><span>성장·검진</span></button>
+    <button class="tab" data-tab="mile" role="tab" aria-selected="false" aria-controls="panelMile"><span class="tab-ico">✨</span><span>첫 순간</span></button>
+  </nav>
+
+  <!-- ================= 하루 기록 ================= -->
+  <section class="panel" id="panelDay" role="tabpanel" aria-label="하루 기록">
+    <div class="day-top">
+      <div class="age-line" id="ageLine" aria-live="polite"></div>
+      <div class="date-nav">
+        <button id="prevDay" aria-label="이전 날짜">‹</button>
+        <span class="date-label" id="dateLabel">오늘</span>
+        <button id="nextDay" aria-label="다음 날짜">›</button>
+      </div>
+    </div>
+
+    <section class="intake-card" aria-label="먹은 총량, 분유와 이유식 합산, 간식 제외">
+      <div class="intake-head">
+        <div class="intake-title"><span>🍽️</span><span id="intakeTitle">오늘 먹은 총량</span></div>
+        <span class="intake-cnt" id="intakeCnt">총 0회</span>
+      </div>
+      <div class="intake-total" id="intakeTotal" aria-live="polite"><span class="q"><span class="num">0</span><span class="unit">ml</span></span></div>
+      <div class="intake-parts">
+        <div class="intake-part milk">
+          <span class="dot"></span>
+          <span class="part-label">분유</span>
+          <span class="part-cnt" id="cntMilkRow">0회</span>
+          <span class="part-val" id="partMilk">0ml</span>
+        </div>
+        <div class="intake-part meal">
+          <span class="dot"></span>
+          <span class="part-label">이유식</span>
+          <span class="part-cnt" id="cntMealRow">0회</span>
+          <span class="part-val" id="partMeal">0ml</span>
+        </div>
+      </div>
+      <p class="intake-note" id="intakeNote"></p>
+    </section>
+
+    <section class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-top">🥣 이유식</div>
+        <div class="stat-val" id="sumMeal">0ml</div>
+        <div class="stat-sub" id="cntMeal">0회</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top">🍼 분유·수유</div>
+        <div class="stat-val" id="sumMilk">0ml</div>
+        <div class="stat-sub" id="cntMilk">0회</div>
+      </div>
+      <div class="stat-card snack">
+        <div class="stat-top">🍪 간식</div>
+        <div class="stat-val" id="sumSnack">0g</div>
+        <div class="stat-sub" id="cntSnack">0회</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-top"><svg class="diaper-ico" viewBox="2.4 4.4 19.2 13" aria-hidden="true" focusable="false"><path d="M5.9 4.9h12.2a2.2 2.2 0 0 1 2.2 2.2v1.3a8.3 8.3 0 0 1-8.3 8.3 8.3 8.3 0 0 1-8.3-8.3V7.1a2.2 2.2 0 0 1 2.2-2.2Z" fill="var(--diaper)" fill-opacity="0.3" stroke="var(--diaper-ink)" stroke-width="1.15" stroke-linejoin="round" stroke-opacity="0.85"/><path d="M6.6 6.4c3.6-0.5 7.2-0.5 10.8 0" fill="none" stroke="var(--diaper)" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/><rect x="2.9" y="8.4" width="4.5" height="2.1" rx="1.05" fill="var(--diaper)" transform="rotate(-6 5.15 9.45)"/><rect x="16.6" y="8.4" width="4.5" height="2.1" rx="1.05" fill="var(--diaper)" transform="rotate(6 18.85 9.45)"/></svg><span>기저귀</span></div>
+        <div class="stat-val" id="sumDiaper">0회</div>
+        <div class="stat-sub" id="cntDiaper">소변 0 · 대변 0</div>
+      </div>
+    </section>
+
+    <p class="quick-title">빠른 기록</p>
+    <section class="quick-grid">
+      <button class="qbtn" data-type="meal"><span class="ico">🥣</span><span class="lbl">이유식</span></button>
+      <button class="qbtn" data-type="milk"><span class="ico">🍼</span><span class="lbl">분유</span></button>
+      <button class="qbtn" data-type="snack"><span class="ico">🍪</span><span class="lbl">간식</span></button>
+      <button class="qbtn" data-type="diaper"><span class="ico"><svg class="diaper-ico" viewBox="2.4 4.4 19.2 13" aria-hidden="true" focusable="false"><path d="M5.9 4.9h12.2a2.2 2.2 0 0 1 2.2 2.2v1.3a8.3 8.3 0 0 1-8.3 8.3 8.3 8.3 0 0 1-8.3-8.3V7.1a2.2 2.2 0 0 1 2.2-2.2Z" fill="var(--diaper)" fill-opacity="0.3" stroke="var(--diaper-ink)" stroke-width="1.15" stroke-linejoin="round" stroke-opacity="0.85"/><path d="M6.6 6.4c3.6-0.5 7.2-0.5 10.8 0" fill="none" stroke="var(--diaper)" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/><rect x="2.9" y="8.4" width="4.5" height="2.1" rx="1.05" fill="var(--diaper)" transform="rotate(-6 5.15 9.45)"/><rect x="16.6" y="8.4" width="4.5" height="2.1" rx="1.05" fill="var(--diaper)" transform="rotate(6 18.85 9.45)"/></svg></span><span class="lbl">기저귀</span></button>
+    </section>
+
+    <section class="composer" id="composer">
+      <div class="composer-head">
+        <h3 id="compTitle">기록 추가</h3>
+        <button class="close-btn" id="closeComp" aria-label="닫기">✕</button>
+      </div>
+      <div class="chips" id="compChips"></div>
+      <div id="compFields">
+        <div class="row-inputs">
+          <input type="time" id="compTime">
+          <input type="text" id="compAmount" placeholder="양 (예: 150ml)">
+        </div>
+        <input type="text" id="compNote" placeholder="메모 (예: 소고기 청경채죽, 잘 먹음)" style="margin-bottom:10px;">
+        <button class="save-btn" id="saveBtn">기록 저장하기</button>
+      </div>
+    </section>
+
+    <div class="timeline-head">
+      <h2 id="timelineTitle">오늘 타임라인</h2>
+      <button class="ask-link" id="dayCopyBtn" type="button">📋 이 날 기록 복사</button>
+    </div>
+
+    <section class="timeline" id="timeline"></section>
+    <p class="tip">💡 기록을 탭하거나 <b>수정</b>을 누르면 시간·양·메모를 고칠 수 있어요.<br>기록은 이 기기 브라우저에만 저장되고 어디로도 보내지 않아요.</p>
+  </section>
+
+  <!-- ================= 월간 먹은량 ================= -->
+  <section class="panel" id="panelMonth" role="tabpanel" aria-label="월간 먹은량" hidden>
+    <div class="month-head">
+      <button class="mnav" id="mPrev" aria-label="이전 달">‹</button>
+      <span class="mnav-label" id="mLabel">2026년 12월</span>
+      <button class="mnav" id="mNext" aria-label="다음 달">›</button>
+    </div>
+
+    <section class="m-sum" id="mSum">
+      <div class="m-card milk">
+        <div class="k"><span class="swatch" style="background:var(--milk)"></span>분유 총량</div>
+        <div class="v" id="mMilk">0ml</div>
+        <div class="s" id="mMilkCnt">0회</div>
+      </div>
+      <div class="m-card meal">
+        <div class="k"><span class="swatch" style="background:var(--meal)"></span>이유식 총량</div>
+        <div class="v" id="mMeal">0ml</div>
+        <div class="s" id="mMealCnt">0회</div>
+      </div>
+      <div class="m-card snack">
+        <div class="k"><span class="swatch" style="background:var(--snack)"></span>간식 총량</div>
+        <div class="v" id="mSnack">0g</div>
+        <div class="s" id="mSnackCnt">0회</div>
+      </div>
+      <div class="m-card">
+        <div class="k">📈 일평균</div>
+        <div class="v" id="mAvg">0ml</div>
+        <div class="s" id="mAvgSub">분유+이유식</div>
+      </div>
+    </section>
+
+    <section class="chart-card" aria-label="날짜별 먹은량 막대그래프">
+      <div class="chart-cap">
+        <span>날짜별 분유 + 이유식</span>
+        <span class="lg">
+          <i><em style="background:var(--milk)"></em>분유</i>
+          <i><em style="background:var(--meal)"></em>이유식</i>
+        </span>
+      </div>
+      <div class="chart" id="mChart"></div>
+      <div class="chart-axis" id="mAxis"></div>
+    </section>
+
+    <section class="ltable-wrap" aria-label="날짜별 섭취 내역">
+      <div class="ltable-head">
+        <span class="c0">날짜</span><span>분유</span><span>이유식</span><span>간식</span><span>합계</span>
+      </div>
+      <div id="mRows"></div>
+      <div class="lrow-total" id="mTotalRow" hidden>
+        <span class="c0">합계</span><span id="tMilk">0</span><span id="tMeal">0</span><span id="tSnack">0</span><span id="tAll">0</span>
+      </div>
+      <p class="ltable-note" id="mNote">단위 ml (간식은 g) · 합계는 분유+이유식</p>
+    </section>
+
+    <div class="export-row">
+      <button class="xbtn primary" id="csvBtn">⬇️ CSV 내려받기</button>
+      <button class="xbtn" id="copyBtn">📋 요약 복사</button>
+    </div>
+    <p class="ltable-note">CSV는 엑셀·구글시트에서 바로 열려요. 일별 집계와 상세 내역이 함께 담깁니다.</p>
+  </section>
+
+  <!-- ================= 예방접종 ================= -->
+  <section class="panel" id="panelVac" role="tabpanel" aria-label="예방접종" hidden>
+    <section class="vc-next" aria-live="polite">
+      <div class="k" id="vcNextK">지금 챙길 접종</div>
+      <div class="n" id="vcNextName">—</div>
+      <div class="d" id="vcNextWhen"></div>
+      <div class="vc-prog">
+        <span class="bar"><i id="vcProgBar"></i></span>
+        <span><b id="vcDone">0</b> / <span id="vcAll">0</span> 완료</span>
+      </div>
+    </section>
+
+    <div class="filter-row" id="vcFilter">
+      <button class="fchip active" data-f="all">전체</button>
+      <button class="fchip" data-f="todo">미완료</button>
+      <button class="fchip" data-f="done">완료</button>
+    </div>
+
+    <div id="vacList"></div>
+
+    <button class="add-vac" id="addVacBtn">＋ 다른 접종 추가 (선택·기타 접종)</button>
+    <section class="vac-form" id="vacForm" hidden>
+      <h4>접종 직접 추가</h4>
+      <input type="text" id="nvName" placeholder="접종 이름 (예: 독감 2차, 수막구균)">
+      <input type="text" id="nvMemo" placeholder="메모 (예: 소아과 권장, 12월)">
+      <div class="sheet-actions">
+        <button class="cancel-btn" id="nvCancel">취소</button>
+        <button class="save-btn" id="nvSave">추가하기</button>
+      </div>
+    </section>
+    <p class="vac-src">질병관리청 예방접종도우미 「표준예방접종 일정표」 기준으로 아이 생일(<span data-birth-dot>—</span>)에 맞춰 계산했어요. 접종 여부·백신 종류는 병원이나 예방접종도우미에서 확인해 주세요.</p>
+  </section>
+
+  <!-- ================= 성장 · 검진 ================= -->
+  <section class="panel" id="panelGrow" role="tabpanel" aria-label="성장 기록과 건강검진" hidden>
+    <div class="subseg" role="tablist" aria-label="성장 기록 / 건강검진">
+      <button class="sseg active" data-sub="grow" role="tab" aria-selected="true">📏 성장 기록</button>
+      <button class="sseg" data-sub="chk" role="tab" aria-selected="false">🩺 건강검진</button>
+    </div>
+
+    <div id="subGrow">
+      <section class="g-hero" id="gHero" aria-live="polite"></section>
+
+      <section class="chart-card" aria-label="성장 곡선">
+        <div class="chart-cap">
+          <span id="gChartTitle">키 성장 곡선</span>
+          <span class="lg">
+            <i><em style="background:var(--grow);opacity:0.22"></em>3~97%</i>
+            <i><em style="background:var(--grow);opacity:0.45"></em>25~75%</i>
+          </span>
+        </div>
+        <div class="gchips" id="gChips">
+          <button class="gchip active" data-m="height">키</button>
+          <button class="gchip" data-m="weight">몸무게</button>
+          <button class="gchip" data-m="head">머리둘레</button>
+        </div>
+        <div class="gchart-wrap">
+          <svg id="gChart" viewBox="0 0 348 186" role="img" aria-label="성장 곡선"></svg>
+        </div>
+        <p class="gref" id="gRef"></p>
+      </section>
+
+      <div class="timeline-head">
+        <h2>성장 기록</h2>
+        <span class="intake-cnt" id="gCount">0건</span>
+      </div>
+      <div id="gList"></div>
+      <button class="add-vac" id="addGrowBtn">＋ 키·몸무게 기록하기</button>
+      <p class="vac-src">질병관리청·대한소아청소년과학회 「2017 소아청소년 성장도표」 남아 0~24개월(WHO Child Growth Standards) 기준으로 계산한 <b>추정</b> 백분위예요. 재는 자세·측정 기관에 따라 조금씩 달라지니 흐름으로 봐 주세요.</p>
+    </div>
+
+    <div id="subChk" hidden>
+      <section class="vc-next" id="chkHero" aria-live="polite">
+        <div class="k" id="chkHeroK">지금 챙길 검진</div>
+        <div class="n" id="chkHeroN">—</div>
+        <div class="d" id="chkHeroD"></div>
+        <div class="vc-prog">
+          <span class="bar"><i id="chkProgBar"></i></span>
+          <span><b id="chkDone">0</b> / <span id="chkAll">12</span> 완료</span>
+        </div>
+      </section>
+
+      <div id="chkList"></div>
+      <p class="vac-src">국민건강보험공단 영유아 건강검진(1~8차)과 영유아 구강검진(1~4차) 표준 시기를 아이 생일(<span data-birth-dot>—</span>)에 맞춰 계산했어요. 시기 안에 받으면 국가 지원이 되고, 문진표는 예방접종도우미·건강보험 앱에서 미리 쓸 수 있어요.</p>
+    </div>
+  </section>
+
+  <!-- ================= 첫 순간 ================= -->
+  <section class="panel" id="panelMile" role="tabpanel" aria-label="첫 순간과 발달 기록" hidden>
+    <section class="g-hero mile" id="mileHero" aria-live="polite"></section>
+
+    <div class="timeline-head">
+      <h2>기록한 첫 순간</h2>
+      <span class="intake-cnt" id="mileProg">0개</span>
+    </div>
+    <div id="mileList"></div>
+
+    <div class="vgroup">아직 기다리는 순간</div>
+    <div class="mile-todo" id="mileTodo"></div>
+
+    <button class="add-vac" id="addMileBtn">＋ 나만의 첫 순간 추가</button>
+    <p class="vac-src">달성한 날을 넣으면 생후 D+와 개월 수를 자동으로 계산해요. 아이마다 속도가 다르니 시기는 참고로만 봐 주세요. 걱정되는 점이 있으면 소아과에서 상담해 주세요.</p>
+  </section>
+</div>
+
+<!-- 하루 기록 수정 시트 -->
+<div class="sheet-backdrop" id="editBackdrop"></div>
+<div class="sheet" id="editSheet" role="dialog" aria-modal="true" aria-labelledby="editSheetTitle">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h3 id="editSheetTitle">기록 수정</h3>
+    <button class="close-btn" id="editClose" aria-label="닫기">✕</button>
+  </div>
+  <p class="sheet-sub" id="editDateLabel"></p>
+  <span class="sheet-label">종류</span>
+  <div class="chips" id="editTypeChips"></div>
+  <div class="row-inputs">
+    <input type="time" id="editTime" aria-label="시간">
+    <input type="text" id="editAmount" placeholder="양 (예: 150ml)" aria-label="양">
+  </div>
+  <div class="chips" id="editAmountChips"></div>
+  <input type="text" id="editNote" placeholder="메모" style="margin-bottom:12px;" aria-label="메모">
+  <div class="sheet-actions">
+    <button class="cancel-btn" id="editCancel">취소</button>
+    <button class="save-btn" id="editSave">수정 저장하기</button>
+  </div>
+</div>
+
+<!-- 예방접종 시트 -->
+<div class="sheet-backdrop" id="vacBackdrop"></div>
+<div class="sheet" id="vacSheet" role="dialog" aria-modal="true" aria-labelledby="vacSheetTitle">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h3 id="vacSheetTitle">접종 기록</h3>
+    <button class="close-btn" id="vacClose" aria-label="닫기">✕</button>
+  </div>
+  <p class="sheet-sub" id="vacSheetWhen"></p>
+  <p class="vac-note" id="vacSheetNote" hidden></p>
+
+  <div class="toggle-row">
+    <div>
+      <div class="tl">접종 완료</div>
+      <div class="ts" id="vacToggleHint">완료했다면 켜 주세요</div>
+    </div>
+    <button class="switch" id="vacDoneToggle" role="switch" aria-checked="false" aria-label="접종 완료"></button>
+  </div>
+
+  <span class="sheet-label">접종일</span>
+  <input type="date" id="vacDate" style="margin-bottom:10px;">
+  <span class="sheet-label">접종 기관</span>
+  <input type="text" id="vacPlace" placeholder="예: OO소아청소년과" style="margin-bottom:10px;">
+  <span class="sheet-label">백신 종류·메모</span>
+  <input type="text" id="vacNote" placeholder="예: 5가 혼합, 왼쪽 허벅지, 열 없음" style="margin-bottom:12px;">
+
+  <div class="sheet-actions">
+    <button class="cancel-btn" id="vacCancel">취소</button>
+    <button class="save-btn" id="vacSave">저장하기</button>
+  </div>
+  <button class="ghost-btn" id="vacReset">이 항목 기록 비우기</button>
+  <button class="ghost-btn" id="vacRemove" hidden>목록에서 이 접종 삭제</button>
+</div>
+
+<!-- 성장 기록 시트 -->
+<div class="sheet-backdrop" id="growBackdrop"></div>
+<div class="sheet" id="growSheet" role="dialog" aria-modal="true" aria-labelledby="growSheetTitle">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h3 id="growSheetTitle">성장 기록</h3>
+    <button class="close-btn" id="growClose" aria-label="닫기">✕</button>
+  </div>
+  <p class="sheet-sub" id="growSheetSub">잰 값을 넣으면 또래 백분위를 바로 계산해 드려요.</p>
+
+  <span class="sheet-label">측정일</span>
+  <input type="date" id="growDate" style="margin-bottom:10px;">
+
+  <div class="g3">
+    <div>
+      <label for="growH">키 (cm)</label>
+      <input type="number" id="growH" inputmode="decimal" step="0.1" min="30" max="130" placeholder="71.5">
+    </div>
+    <div>
+      <label for="growW">몸무게 (kg)</label>
+      <input type="number" id="growW" inputmode="decimal" step="0.01" min="1" max="40" placeholder="8.9">
+    </div>
+    <div>
+      <label for="growC">머리둘레 (cm)</label>
+      <input type="number" id="growC" inputmode="decimal" step="0.1" min="25" max="60" placeholder="45.0">
+    </div>
+  </div>
+  <p class="row-hint" id="growPctPreview">값을 넣으면 또래 백분위를 계산해 드려요.</p>
+
+  <span class="sheet-label">메모</span>
+  <input type="text" id="growMemo" placeholder="예: 보건소에서 측정, 누워서 쟀어요" style="margin-bottom:12px;">
+
+  <div class="sheet-actions">
+    <button class="cancel-btn" id="growCancel">취소</button>
+    <button class="save-btn" id="growSave">저장하기</button>
+  </div>
+  <button class="ghost-btn" id="growDelete" hidden>이 기록 삭제</button>
+</div>
+
+<!-- 건강검진 시트 -->
+<div class="sheet-backdrop" id="chkBackdrop"></div>
+<div class="sheet" id="chkSheet" role="dialog" aria-modal="true" aria-labelledby="chkSheetTitle">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h3 id="chkSheetTitle">검진 기록</h3>
+    <button class="close-btn" id="chkClose" aria-label="닫기">✕</button>
+  </div>
+  <p class="sheet-sub" id="chkSheetWhen"></p>
+
+  <div class="toggle-row">
+    <div>
+      <div class="tl">검진 완료</div>
+      <div class="ts" id="chkToggleHint">받았다면 켜 주세요</div>
+    </div>
+    <button class="switch" id="chkDoneToggle" role="switch" aria-checked="false" aria-label="검진 완료"></button>
+  </div>
+
+  <span class="sheet-label">검진일</span>
+  <input type="date" id="chkDate" style="margin-bottom:10px;">
+  <span class="sheet-label">검진 기관</span>
+  <input type="text" id="chkPlace" placeholder="예: OO소아청소년과" style="margin-bottom:10px;">
+
+  <div class="g3">
+    <div>
+      <label for="chkH">키 (cm)</label>
+      <input type="number" id="chkH" inputmode="decimal" step="0.1" placeholder="">
+    </div>
+    <div>
+      <label for="chkW">몸무게 (kg)</label>
+      <input type="number" id="chkW" inputmode="decimal" step="0.01" placeholder="">
+    </div>
+    <div>
+      <label for="chkC">머리둘레 (cm)</label>
+      <input type="number" id="chkC" inputmode="decimal" step="0.1" placeholder="">
+    </div>
+  </div>
+
+  <div class="toggle-row">
+    <div>
+      <div class="tl">성장 기록에도 남기기</div>
+      <div class="ts">같은 날짜의 성장 기록으로 함께 저장돼요</div>
+    </div>
+    <button class="switch on" id="chkGrowToggle" role="switch" aria-checked="true" aria-label="성장 기록에도 남기기"></button>
+  </div>
+
+  <span class="sheet-label">의사 소견·메모</span>
+  <textarea id="chkMemo" placeholder="예: 발달 이상 없음, 다음 검진은 18개월"></textarea>
+
+  <div class="sheet-actions" style="margin-top:10px;">
+    <button class="cancel-btn" id="chkCancel">취소</button>
+    <button class="save-btn" id="chkSave">저장하기</button>
+  </div>
+  <button class="ghost-btn" id="chkReset">이 검진 기록 비우기</button>
+</div>
+
+<!-- 첫 순간 시트 -->
+<div class="sheet-backdrop" id="mileBackdrop"></div>
+<div class="sheet" id="mileSheet" role="dialog" aria-modal="true" aria-labelledby="mileSheetTitle">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h3 id="mileSheetTitle">첫 순간 기록</h3>
+    <button class="close-btn" id="mileClose" aria-label="닫기">✕</button>
+  </div>
+  <p class="sheet-sub" id="mileSheetSub">달성한 날을 넣으면 D+를 계산해 드려요.</p>
+
+  <span class="sheet-label">이름</span>
+  <input type="text" id="mileName" placeholder="예: 첫 걸음마" style="margin-bottom:10px;">
+
+  <span class="sheet-label">달성한 날</span>
+  <input type="date" id="mileDate" style="margin-bottom:6px;">
+  <p class="row-hint" id="mileAge">날짜를 고르면 생후 일수를 알려 드려요.</p>
+
+  <span class="sheet-label">한 줄 메모</span>
+  <input type="text" id="mileMemo" placeholder="예: 거실 소파를 잡고 네 걸음" style="margin-bottom:12px;">
+
+  <div class="sheet-actions">
+    <button class="cancel-btn" id="mileCancel">취소</button>
+    <button class="save-btn" id="mileSave">저장하기</button>
+  </div>
+  <button class="ghost-btn" id="mileDelete" hidden>이 기록 삭제</button>
+</div>
+
+<!-- 월간 요약 시트 (복사가 막힌 화면용) -->
+<div class="sheet-backdrop" id="sumBackdrop"></div>
+<div class="sheet" id="sumSheet" role="dialog" aria-modal="true" aria-labelledby="sumTitle">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h3 id="sumTitle">월간 요약</h3>
+    <button class="close-btn" id="sumClose" aria-label="닫기">✕</button>
+  </div>
+  <p class="sheet-sub" id="sumSub">아래 글이 전체 선택되어 있어요. 길게 눌러 <b>복사</b>를 탭하면 돼요.</p>
+  <div class="sumtext" id="sumText"></div>
+  <div class="sheet-actions" style="grid-template-columns: 1fr;">
+    <button class="save-btn" id="sumDone">닫기</button>
+  </div>
+</div>
+
+<!-- 아이 정보 설정 시트 -->
+<div class="sheet-backdrop" id="setBackdrop"></div>
+<div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="setSheetTitle">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h3 id="setSheetTitle">아이 정보</h3>
+    <button class="close-btn" id="setClose" aria-label="닫기">✕</button>
+  </div>
+  <p class="sheet-sub" id="setSheetSub">이름과 태어난 날을 넣으면 생후 일수(D+)와 개월 수를 계산해 드려요.</p>
+
+  <span class="sheet-label">아이 이름</span>
+  <input type="text" id="setName" maxlength="20" placeholder="예: 우리 아기" style="margin-bottom:10px;">
+
+  <span class="sheet-label">태어난 날</span>
+  <input type="date" id="setBirth" style="margin-bottom:8px;">
+  <p class="row-hint" id="setPreview">날짜를 고르면 오늘 기준 D+와 개월 수를 알려 드려요.</p>
+
+  <p class="set-tip">🔒 이름·생일과 모든 기록은 <b>이 기기의 브라우저에만</b> 저장되고 서버로 보내지 않아요.<br>아이폰·아이패드는 사파리에서 <b>공유 → 홈 화면에 추가</b>, 안드로이드는 크롬 메뉴에서 <b>앱 설치</b>를 하면 앱처럼 열려요.</p>
+
+  <div class="sheet-actions">
+    <button class="cancel-btn" id="setCancel">닫기</button>
+    <button class="save-btn" id="setSave">저장하기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function() {
+  'use strict';
+
+  const pad = n => String(n).padStart(2, '0');
+  const todayStr = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+  const nowTimeStr = () => {
+    const d = new Date();
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+  const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+  let currentDate = todayStr();
+  let activeType = null;
+  let selectedChip = '';
+
+  // 기저귀 아이콘: 클립 모양 이모지 대신 인라인 SVG — 허리밴드와 양쪽 테이프 날개가 있는 기저귀 모양
+  const DIAPER_SVG = '<svg class="diaper-ico" viewBox="2.4 4.4 19.2 13" aria-hidden="true" focusable="false">' +
+    '<path d="M5.9 4.9h12.2a2.2 2.2 0 0 1 2.2 2.2v1.3a8.3 8.3 0 0 1-8.3 8.3 8.3 8.3 0 0 1-8.3-8.3V7.1a2.2 2.2 0 0 1 2.2-2.2Z" fill="var(--diaper)" fill-opacity="0.3" stroke="var(--diaper-ink)" stroke-width="1.15" stroke-linejoin="round" stroke-opacity="0.85"/>' +
+    '<path d="M6.6 6.4c3.6-0.5 7.2-0.5 10.8 0" fill="none" stroke="var(--diaper)" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>' +
+    '<rect x="2.9" y="8.4" width="4.5" height="2.1" rx="1.05" fill="var(--diaper)" transform="rotate(-6 5.15 9.45)"/>' +
+    '<rect x="16.6" y="8.4" width="4.5" height="2.1" rx="1.05" fill="var(--diaper)" transform="rotate(6 18.85 9.45)"/>' +
+    '</svg>';
+
+  const ICONS = { meal: '🥣', milk: '🍼', snack: '🍪', sleep: '😴', diaper: DIAPER_SVG };
+  const NAMES = { meal: '이유식', milk: '분유·수유', snack: '간식', sleep: '수면', diaper: '기저귀' };
+  const EDIT_TYPES = ['meal', 'milk', 'snack', 'diaper'];
+
+  const PRESETS = {
+    meal: { title: '🥣 이유식 기록', chips: ['100ml', '120ml', '150ml', '180ml', '200ml'], amtPh: '먹은 양 (예: 150ml)', notePh: '메뉴·메모 (간식이면 "간식"이라고 적어 주세요)' },
+    milk: { title: '🍼 분유·수유 기록', chips: ['120ml', '160ml', '200ml', '240ml', '모유'], amtPh: '양 (예: 200ml)', notePh: '메모 (선택)' },
+    snack: { title: '🍪 간식 기록', chips: ['50g', '80g', '100g', '120g'], amtPh: '양 (예: 100g)', notePh: '메뉴 (예: 사과 퓨레)' },
+    diaper: { title: DIAPER_SVG + ' 기저귀 기록', chips: ['소변', '대변', '소변+대변'], amtPh: '종류 (소변/대변)', notePh: '상태 메모 (선택)' }
+  };
+
+  function getAllLogs() {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('log:')) {
+        try {
+          const item = JSON.parse(localStorage.getItem(k));
+          if (item && item.date) out.push({ key: k, ...item });
+        } catch (e) {}
+      }
+    }
+    return out.sort((a, b) => (b.time || '').localeCompare(a.time || ''));
+  }
+
+  // Amount strings look like "240ml", "150g", "100 ml" or even "140ml + 150g".
+  // Return millilitres and grams separately so g is never counted as ml.
+  function parseAmount(str) {
+    const out = { ml: 0, g: 0 };
+    if (!str) return out;
+    const re = /(\d+(?:\.\d+)?)\s*(ml|mL|ML|밀리리터|g|G|그램)?/g;
+    let m;
+    while ((m = re.exec(String(str)))) {
+      const n = parseFloat(m[1]);
+      if (!isFinite(n)) continue;
+      const unit = (m[2] || '').toLowerCase();
+      if (unit === 'g' || unit === '그램') out.g += n;
+      else out.ml += n;
+    }
+    return out;
+  }
+
+  function fmtNum(n) {
+    return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10);
+  }
+
+  function fmtQty(ml, g) {
+    const parts = [];
+    if (ml) parts.push(`${fmtNum(ml)}ml`);
+    if (g) parts.push(`${fmtNum(g)}g`);
+    return parts.length ? parts.join(' + ') : '0ml';
+  }
+
+  function shiftDate(dateStr, delta) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d + delta);
+    return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+  }
+
+  function formatDateLabel(dateStr) {
+    const t = todayStr();
+    if (dateStr === t) return '오늘';
+    if (dateStr === shiftDate(t, -1)) return '어제';
+    const [, m, d] = dateStr.split('-');
+    return `${Number(m)}/${Number(d)}`;
+  }
+
+  // 간식 판별: type이 snack이거나, 이유식(meal) 기록에 메모·양에 "간식"이 적힌 경우
+  function isSnackEntry(item) {
+    if (!item) return false;
+    if (item.type === 'snack') return true;
+    if (item.type === 'meal') {
+      return `${item.note || ''} ${item.amount || ''}`.includes('간식');
+    }
+    return false;
+  }
+
+  /* ================= 아이 정보 (이름 · 태어난 날) ================= */
+  const PROFILE_KEY = 'baby:profile';
+  const DEFAULT_NAME = '우리 아기';
+  const DAY_MS = 86400000;
+
+  // 아이 정보를 넣지 않고 시작한 경우: 오늘 기준 약 9개월 전을 기본 생일로 잡습니다.
+  function nineMonthsAgo() {
+    const now = new Date();
+    const day = now.getDate();
+    const d = new Date(now.getFullYear(), now.getMonth() - 9, 1);
+    const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(day, last));
+    return isoOf(d);
+  }
+
+  function readProfile() {
+    try {
+      const v = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+      if (v && typeof v === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(v.birth || ''))) {
+        return { name: String(v.name || DEFAULT_NAME).slice(0, 20), birth: String(v.birth) };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  const SAVED_PROFILE = readProfile();
+  let BABY = SAVED_PROFILE || { name: DEFAULT_NAME, birth: nineMonthsAgo() };
+
+  // 태어난 날을 D+1로 셉니다.
+  const BIRTH = { y: 2026, m: 1, d: 1 };
+
+  function applyBaby(profile) {
+    BABY = { name: profile.name || DEFAULT_NAME, birth: profile.birth };
+    const parts = BABY.birth.split('-').map(Number);
+    BIRTH.y = parts[0]; BIRTH.m = parts[1]; BIRTH.d = parts[2];
+    const gd = document.getElementById('growDate');
+    const md = document.getElementById('mileDate');
+    if (gd) gd.min = BABY.birth;
+    if (md) md.min = BABY.birth;
+    document.title = `${BABY.name} 육아 기록장`;
+  }
+  applyBaby(BABY);
+
+  // 생일과 날짜를 받아 생후 일수(D+)와 만 개월 수를 계산. 생일 전이면 null.
+  function ageFor(birthIso, dateStr) {
+    const [by, bm, bd] = birthIso.split('-').map(Number);
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const born = new Date(by, bm - 1, bd);
+    const target = new Date(y, m - 1, d);
+    const diffDays = Math.round((target - born) / DAY_MS);
+    if (diffDays < 0) return null;
+    let months = (y - by) * 12 + (m - bm);
+    if (d < bd) months -= 1;
+    if (months < 0) months = 0;
+    return { dPlus: diffDays + 1, months };
+  }
+
+  // 보고 있는 날짜 기준 생후 일수(D+)와 만 개월 수. 생일 전이면 null.
+  function ageInfo(dateStr) {
+    return ageFor(BABY.birth, dateStr);
+  }
+
+  function renderAge() {
+    const box = document.getElementById('ageLine');
+    if (!box) return;
+    const info = ageInfo(currentDate);
+    if (!info) {
+      box.innerHTML = '<span class="age-pre">🐣 태어나기 전</span>';
+      box.setAttribute('aria-label', '아직 태어나기 전 날짜');
+      return;
+    }
+    const monthIdx = info.months + 1;
+    box.innerHTML =
+      `<span class="age-badge">D+${info.dPlus}</span>` +
+      `<span class="age-month"><b>${monthIdx}개월차</b> (만 ${info.months}개월)</span>`;
+    box.setAttribute('aria-label', `태어난 지 ${info.dPlus}일째, ${monthIdx}개월차, 만 ${info.months}개월`);
+  }
+
+  function renderHeadSub() {
+    const el = document.getElementById('headSub');
+    if (!el) return;
+    const born = `${BIRTH.y}년 ${BIRTH.m}월 ${BIRTH.d}일생`;
+    const info = ageInfo(todayStr());
+    const name = `${escapeHtml(BABY.name)}<span class="dotsep">·</span>`;
+    if (!info) { el.innerHTML = `${name}${born}`; return; }
+    el.innerHTML = `${name}${born}<span class="dotsep">·</span>오늘 <b>D+${info.dPlus}</b><span class="dotsep">·</span>만 <b>${info.months}</b>개월`;
+  }
+
+  function renderBirthMarks() {
+    const txt = `${BIRTH.y}.${pad(BIRTH.m)}.${pad(BIRTH.d)}`;
+    document.querySelectorAll('[data-birth-dot]').forEach(el => { el.textContent = txt; });
+  }
+
+  function render() {
+    renderAge();
+    document.getElementById('dateLabel').textContent = formatDateLabel(currentDate);
+    document.getElementById('timelineTitle').textContent = `${formatDateLabel(currentDate)} 타임라인`;
+    const logs = getAllLogs().filter(x => x.date === currentDate);
+
+    let mealMl = 0, mealG = 0, mealCnt = 0;
+    let snackMl = 0, snackG = 0, snackCnt = 0;
+    let milkMl = 0, milkCnt = 0;
+    let peeCnt = 0, pooCnt = 0, diaperCnt = 0;
+
+    logs.forEach(item => {
+      if (isSnackEntry(item)) {
+        const amt = parseAmount(item.amount);
+        snackCnt++;
+        snackMl += amt.ml;
+        snackG += amt.g;
+      } else if (item.type === 'meal') {
+        const amt = parseAmount(item.amount);
+        mealCnt++;
+        mealMl += amt.ml;
+        mealG += amt.g;
+      } else if (item.type === 'milk') {
+        milkCnt++;
+        milkMl += parseAmount(item.amount).ml;
+      } else if (item.type === 'diaper') {
+        diaperCnt++;
+        const txt = `${item.amount || ''} ${item.note || ''}`;
+        if (txt.includes('소변') || txt.includes('쉬')) peeCnt++;
+        if (txt.includes('대변') || txt.includes('응가')) pooCnt++;
+      }
+    });
+
+    // 이유식은 g로 적어도 1g = 1ml로 보아 ml로 합칩니다.
+    const mealTotalMl = mealMl + mealG;
+    document.getElementById('sumMeal').textContent = `${fmtNum(mealTotalMl)}ml`;
+    document.getElementById('cntMeal').textContent = `${mealCnt}회`;
+    document.getElementById('sumMilk').textContent = `${fmtNum(milkMl)}ml`;
+    document.getElementById('cntMilk').textContent = `${milkCnt}회`;
+    document.getElementById('sumSnack').textContent = (snackMl || snackG) ? fmtQty(snackMl, snackG) : '0g';
+    document.getElementById('cntSnack').textContent = `${snackCnt}회`;
+    document.getElementById('sumDiaper').textContent = `${diaperCnt}회`;
+    document.getElementById('cntDiaper').textContent = `소변 ${peeCnt} · 대변 ${pooCnt}`;
+
+    // 먹은 총량: 분유 + 이유식만 하나의 ml 숫자로 합산 (간식 제외)
+    const totalMl = milkMl + mealTotalMl;
+    const intakeLabel = currentDate === todayStr() ? '오늘' : formatDateLabel(currentDate);
+    document.getElementById('intakeTitle').textContent = `${intakeLabel} 먹은 총량`;
+    const eatCnt = milkCnt + mealCnt;
+    document.getElementById('intakeCnt').textContent = snackCnt ? `총 ${eatCnt}회 · 간식 제외` : `총 ${eatCnt}회`;
+    document.getElementById('intakeTotal').innerHTML = `<span class="q"><span class="num">${fmtNum(totalMl)}</span><span class="unit">ml</span></span>`;
+    document.getElementById('partMilk').textContent = `${fmtNum(milkMl)}ml`;
+    document.getElementById('cntMilkRow').textContent = `${milkCnt}회`;
+    document.getElementById('partMeal').textContent = `${fmtNum(mealTotalMl)}ml`;
+    document.getElementById('cntMealRow').textContent = `${mealCnt}회`;
+    const noteEl = document.getElementById('intakeNote');
+    if (snackCnt) {
+      const snackQty = (snackMl || snackG) ? ` (${fmtQty(snackMl, snackG)})` : '';
+      noteEl.textContent = `간식 ${snackCnt}회${snackQty} 합산 제외`;
+      noteEl.style.display = 'block';
+    } else {
+      noteEl.textContent = '';
+      noteEl.style.display = 'none';
+    }
+
+    // Timeline
+    const tl = document.getElementById('timeline');
+    if (!logs.length) {
+      tl.innerHTML = '<div class="empty">아직 기록이 없어요.<br>위의 빠른 기록 버튼으로 첫 기록을 남겨 보세요.</div>';
+      return;
+    }
+
+    tl.innerHTML = logs.map(item => {
+      // 기존 "간식"이 적힌 이유식 기록도 타임라인에서는 간식으로 보여 줍니다(저장값은 그대로).
+      const shownType = (item.type === 'meal' && isSnackEntry(item)) ? 'snack' : item.type;
+      const titleAmt = item.amount ? ` · ${escapeHtml(item.amount)}` : '';
+      const timeRange = item.endTime ? `${escapeHtml(item.time)} ~ ${escapeHtml(item.endTime)}` : escapeHtml(item.time || '');
+      return `
+        <div class="entry" data-key="${escapeHtml(item.key)}">
+          <div class="entry-left">
+            <div class="badge ${shownType}">${ICONS[shownType] || '📝'}</div>
+            <div class="entry-body">
+              <div class="entry-title">
+                <span>${NAMES[shownType] || '기록'}${titleAmt}</span>
+                <span class="entry-time">${timeRange}</span>
+              </div>
+              ${item.note ? `<div class="entry-note">${escapeHtml(item.note)}</div>` : ''}
+            </div>
+          </div>
+          <div class="entry-actions">
+            <button class="edit-btn" data-key="${escapeHtml(item.key)}" aria-label="기록 수정">수정</button>
+            <button class="del-btn" data-key="${escapeHtml(item.key)}" data-confirm="0" aria-label="삭제">삭제</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  /* ================= 탭 ================= */
+  const TABS = ['day', 'month', 'vac', 'grow', 'mile'];
+  let currentTab = 'day';
+  try {
+    const saved = sessionStorage.getItem('baby:tab');
+    if (saved && TABS.indexOf(saved) >= 0) currentTab = saved;
+  } catch (e) {}
+
+  function setTab(name, persist) {
+    if (TABS.indexOf(name) < 0) name = 'day';
+    currentTab = name;
+    document.querySelectorAll('.tab').forEach(b => {
+      const on = b.dataset.tab === name;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    document.getElementById('panelDay').hidden = name !== 'day';
+    document.getElementById('panelMonth').hidden = name !== 'month';
+    document.getElementById('panelVac').hidden = name !== 'vac';
+    document.getElementById('panelGrow').hidden = name !== 'grow';
+    document.getElementById('panelMile').hidden = name !== 'mile';
+    if (name === 'month') renderMonth();
+    if (name === 'vac') renderVac();
+    if (name === 'grow') renderGrow();
+    if (name === 'mile') renderMile();
+    if (persist !== false) {
+      try { sessionStorage.setItem('baby:tab', name); } catch (e) {}
+    }
+  }
+
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => setTab(btn.dataset.tab));
+  });
+
+  /* ================= 하루 기록 컴포저 ================= */
+  function openComposer(type) {
+    activeType = type;
+    selectedChip = '';
+    document.querySelectorAll('.qbtn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+    const cfg = PRESETS[type];
+    document.getElementById('compTitle').innerHTML = cfg.title;
+    document.getElementById('compTime').value = nowTimeStr();
+    document.getElementById('compAmount').value = '';
+    document.getElementById('compAmount').placeholder = cfg.amtPh;
+    document.getElementById('compNote').value = '';
+    document.getElementById('compNote').placeholder = cfg.notePh;
+
+    const chipsEl = document.getElementById('compChips');
+    chipsEl.innerHTML = cfg.chips.map(c => `<button class="chip" type="button" data-val="${c}">${c}</button>`).join('');
+
+    document.getElementById('compFields').style.display = 'block';
+    document.getElementById('composer').classList.add('show');
+  }
+
+  document.querySelectorAll('.qbtn').forEach(btn => {
+    btn.addEventListener('click', () => openComposer(btn.dataset.type));
+  });
+
+  document.getElementById('closeComp').addEventListener('click', () => {
+    document.getElementById('composer').classList.remove('show');
+    document.querySelectorAll('.qbtn').forEach(b => b.classList.remove('active'));
+  });
+
+  document.getElementById('compChips').addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    document.querySelectorAll('#compChips .chip').forEach(c => c.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedChip = btn.dataset.val;
+    document.getElementById('compAmount').value = selectedChip;
+  });
+
+  document.getElementById('saveBtn').addEventListener('click', () => {
+    if (!activeType) return;
+    const time = document.getElementById('compTime').value || nowTimeStr();
+    const amount = document.getElementById('compAmount').value.trim();
+    const note = document.getElementById('compNote').value.trim();
+    const entry = { date: currentDate, time, type: activeType, amount, note };
+    const key = `log:${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    localStorage.setItem(key, JSON.stringify(entry));
+    document.getElementById('composer').classList.remove('show');
+    document.querySelectorAll('.qbtn').forEach(b => b.classList.remove('active'));
+    render();
+    toast('기록을 저장했어요');
+  });
+
+  /* ---------- 기존 기록 수정 ---------- */
+  const sheetEl = document.getElementById('editSheet');
+  const backdropEl = document.getElementById('editBackdrop');
+  let editingKey = null;
+  let editType = 'meal';
+  let editTypeTouched = false;
+  let confirmTimer = null;
+
+  function resetDeleteConfirm() {
+    document.querySelectorAll('.del-btn').forEach(b => {
+      b.dataset.confirm = '0';
+      b.classList.remove('confirming');
+      b.textContent = '삭제';
+    });
+  }
+
+  function renderAmountChips(type, current) {
+    const cfg = PRESETS[type] || { chips: [] };
+    document.getElementById('editAmountChips').innerHTML = cfg.chips
+      .map(c => `<button class="chip${c === current ? ' selected' : ''}" type="button" data-val="${escapeHtml(c)}">${escapeHtml(c)}</button>`)
+      .join('');
+  }
+
+  function openEditSheet(key) {
+    const raw = localStorage.getItem(key);
+    if (!raw) return;
+    let item = null;
+    try { item = JSON.parse(raw); } catch (e) { item = null; }
+    if (!item || typeof item !== 'object') return;
+
+    clearTimeout(confirmTimer);
+    resetDeleteConfirm();
+
+    editingKey = key;
+    const shownType = (item.type === 'meal' && isSnackEntry(item)) ? 'snack' : (item.type || 'meal');
+    editType = shownType;
+    editTypeTouched = false;
+
+    document.getElementById('editDateLabel').textContent =
+      `${formatDateLabel(item.date || currentDate)} · ${NAMES[shownType] || '기록'} 기록 고치기`;
+    document.getElementById('editTime').value = item.time || nowTimeStr();
+    document.getElementById('editAmount').value = item.amount || '';
+    document.getElementById('editNote').value = item.note || '';
+
+    const cfg = PRESETS[shownType] || { amtPh: '양 (예: 150ml)', notePh: '메모 (선택)' };
+    document.getElementById('editAmount').placeholder = cfg.amtPh;
+    document.getElementById('editNote').placeholder = cfg.notePh;
+
+    // 수정 가능한 종류: 이유식·분유·간식·기저귀 (+ 예전 수면 기록처럼 다른 종류는 그대로 유지)
+    const typeList = EDIT_TYPES.slice();
+    if (item.type && !typeList.includes(item.type)) typeList.push(item.type);
+    document.getElementById('editTypeChips').innerHTML = typeList.map(t =>
+      `<button class="chip${t === shownType ? ' selected' : ''}" type="button" data-type="${escapeHtml(t)}">${NAMES[t] || t}</button>`
+    ).join('');
+
+    renderAmountChips(shownType, (item.amount || '').trim());
+
+    document.getElementById('editSheetTitle').textContent = `${NAMES[shownType] || '기록'} 수정`;
+    document.body.classList.add('sheet-open');
+    backdropEl.classList.add('open');
+    sheetEl.classList.add('open');
+  }
+
+  function closeEditSheet() {
+    editingKey = null;
+    editTypeTouched = false;
+    sheetEl.classList.remove('open');
+    backdropEl.classList.remove('open');
+    document.body.classList.remove('sheet-open');
+  }
+
+  document.getElementById('editTypeChips').addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    editType = btn.dataset.type;
+    editTypeTouched = true;
+    document.querySelectorAll('#editTypeChips .chip').forEach(c => c.classList.toggle('selected', c === btn));
+    document.getElementById('editSheetTitle').textContent = `${NAMES[editType] || '기록'} 수정`;
+    renderAmountChips(editType, document.getElementById('editAmount').value.trim());
+  });
+
+  document.getElementById('editAmountChips').addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    document.querySelectorAll('#editAmountChips .chip').forEach(c => c.classList.toggle('selected', c === btn));
+    document.getElementById('editAmount').value = btn.dataset.val;
+  });
+
+  document.getElementById('editSave').addEventListener('click', () => {
+    if (!editingKey) return;
+    const raw = localStorage.getItem(editingKey);
+    let item = null;
+    try { item = JSON.parse(raw); } catch (e) { item = null; }
+    if (!item || typeof item !== 'object') { closeEditSheet(); return; }
+
+    const time = document.getElementById('editTime').value || item.time || nowTimeStr();
+    const amount = document.getElementById('editAmount').value.trim();
+    const note = document.getElementById('editNote').value.trim();
+    const type = editTypeTouched ? editType : (item.type || editType);
+
+    // 같은 키에 덮어써서 기존 기록을 그대로 살립니다(날짜·수면 시간 등 다른 값 유지).
+    const updated = Object.assign({}, item, { date: item.date || currentDate, time, type, amount, note });
+    localStorage.setItem(editingKey, JSON.stringify(updated));
+
+    closeEditSheet();
+    render();
+    if (currentTab === 'month') renderMonth();
+  });
+
+  document.getElementById('editCancel').addEventListener('click', closeEditSheet);
+  document.getElementById('editClose').addEventListener('click', closeEditSheet);
+  backdropEl.addEventListener('click', closeEditSheet);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (sheetEl.classList.contains('open')) closeEditSheet();
+    if (document.getElementById('vacSheet').classList.contains('open')) closeVacSheet();
+  });
+
+  document.getElementById('timeline').addEventListener('click', e => {
+    const del = e.target.closest('.del-btn');
+    if (del) {
+      if (del.dataset.confirm === '1') {
+        localStorage.removeItem(del.dataset.key);
+        clearTimeout(confirmTimer);
+        render();
+        return;
+      }
+      resetDeleteConfirm();
+      del.dataset.confirm = '1';
+      del.classList.add('confirming');
+      del.textContent = '정말 삭제? ✕';
+      clearTimeout(confirmTimer);
+      confirmTimer = setTimeout(resetDeleteConfirm, 3000);
+      return;
+    }
+    const row = e.target.closest('.entry');
+    if (row && row.dataset.key) openEditSheet(row.dataset.key);
+  });
+
+  document.getElementById('prevDay').addEventListener('click', () => {
+    currentDate = shiftDate(currentDate, -1);
+    render();
+  });
+  document.getElementById('nextDay').addEventListener('click', () => {
+    currentDate = shiftDate(currentDate, 1);
+    render();
+  });
+
+  /* ================= 월간 먹은량 ================= */
+  const now = new Date();
+  let mYear = now.getFullYear();
+  let mMonth = now.getMonth() + 1;  // 1-12
+  const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function monthKey() {
+    return `${mYear}-${pad(mMonth)}`;
+  }
+
+  function daysInMonth(y, m) {
+    return new Date(y, m, 0).getDate();
+  }
+
+  // 한 달치 집계: 먹은 기록만 대상으로 날짜별 묶음
+  function monthStats(y, m) {
+    const prefix = `${y}-${pad(m)}`;
+    const logs = getAllLogs().filter(x => String(x.date).startsWith(prefix));
+    const byDay = {};
+    const detail = [];
+    logs.forEach(item => {
+      const d = item.date;
+      if (!byDay[d]) byDay[d] = { date: d, milkMl: 0, milkCnt: 0, mealMl: 0, mealCnt: 0, snackMl: 0, snackG: 0, snackCnt: 0 };
+      const row = byDay[d];
+      if (isSnackEntry(item)) {
+        const a = parseAmount(item.amount);
+        row.snackCnt++; row.snackMl += a.ml; row.snackG += a.g;
+      } else if (item.type === 'meal') {
+        const a = parseAmount(item.amount);
+        row.mealCnt++; row.mealMl += a.ml + a.g;
+      } else if (item.type === 'milk') {
+        row.milkCnt++; row.milkMl += parseAmount(item.amount).ml;
+      }
+      if (isSnackEntry(item) || item.type === 'meal' || item.type === 'milk') {
+        detail.push(item);
+      }
+    });
+    const foodDays = Object.keys(byDay).filter(d => {
+      const r = byDay[d];
+      return r.milkCnt || r.mealCnt || r.snackCnt;
+    }).sort();
+    let milk = 0, meal = 0, snackMl = 0, snackG = 0;
+    let milkCnt = 0, mealCnt = 0, snackCnt = 0;
+    foodDays.forEach(d => {
+      const r = byDay[d];
+      milk += r.milkMl; meal += r.mealMl;
+      snackMl += r.snackMl; snackG += r.snackG;
+      milkCnt += r.milkCnt; mealCnt += r.mealCnt; snackCnt += r.snackCnt;
+    });
+    detail.sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+    return {
+      byDay, foodDays, detail,
+      milk, meal, snackMl, snackG, milkCnt, mealCnt, snackCnt,
+      totalMl: milk + meal,
+      avg: foodDays.length ? (milk + meal) / foodDays.length : 0,
+      days: foodDays.length,
+      recordedDays: Object.keys(byDay).length
+    };
+  }
+
+  const thisMonthKey = () => `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+
+  function renderMonth() {
+    document.getElementById('mLabel').innerHTML = `<span class="yr">${mYear}년</span> ${mMonth}월`;
+    const st = monthStats(mYear, mMonth);
+
+    document.getElementById('mMilk').textContent = `${fmtNum(st.milk)}ml`;
+    document.getElementById('mMilkCnt').textContent = `${st.milkCnt}회`;
+    document.getElementById('mMeal').textContent = `${fmtNum(st.meal)}ml`;
+    document.getElementById('mMealCnt').textContent = `${st.mealCnt}회`;
+    document.getElementById('mSnack').textContent = (st.snackMl || st.snackG) ? fmtQty(st.snackMl, st.snackG) : '0g';
+    document.getElementById('mSnackCnt').textContent = `${st.snackCnt}회`;
+    document.getElementById('mAvg').textContent = `${fmtNum(Math.round(st.avg))}ml`;
+    document.getElementById('mAvgSub').textContent = `기록일 ${st.days}일 기준`;
+
+    // 막대그래프
+    const dim = daysInMonth(mYear, mMonth);
+    const max = Math.max.apply(null, [1].concat(st.foodDays.map(d => st.byDay[d].milkMl + st.byDay[d].mealMl)));
+    const chart = document.getElementById('mChart');
+    const todayK = todayStr();
+    let bars = '';
+    for (let d = 1; d <= dim; d++) {
+      const dateStr = `${mYear}-${pad(mMonth)}-${pad(d)}`;
+      const r = st.byDay[dateStr];
+      const milkV = r ? r.milkMl : 0;
+      const mealV = r ? r.mealMl : 0;
+      const total = milkV + mealV;
+      const isToday = dateStr === todayK;
+      if (!total) {
+        bars += `<div class="cbar${isToday ? ' today' : ''}"><span class="seg zero"></span></div>`;
+        continue;
+      }
+      const hMilk = Math.round((milkV / max) * 100);
+      const hMeal = Math.round((mealV / max) * 100);
+      bars += `<div class="cbar${isToday ? ' today' : ''}" role="img" aria-label="${mMonth}월 ${d}일 ${fmtNum(total)}ml">` +
+        (hMeal ? `<span class="seg meal" style="height:${hMeal}%"></span>` : '') +
+        (hMilk ? `<span class="seg milk" style="height:${hMilk}%"></span>` : '') +
+        `</div>`;
+    }
+    chart.innerHTML = bars;
+    document.getElementById('mAxis').innerHTML = `<span>1일</span><span>${Math.ceil(dim / 2)}일</span><span>${dim}일</span>`;
+
+    // 날짜별 표
+    const rowsEl = document.getElementById('mRows');
+    if (!st.foodDays.length) {
+      rowsEl.innerHTML = '<div class="empty" style="border:none;box-shadow:none;padding:24px 8px;">이 달은 아직 먹은 기록이 없어요.<br>하루 기록 탭에서 기록하면 여기에 모여요.</div>';
+      document.getElementById('mTotalRow').hidden = true;
+    } else {
+      document.getElementById('mTotalRow').hidden = false;
+      rowsEl.innerHTML = st.foodDays.map(d => {
+        const r = st.byDay[d];
+        const [, mm, dd] = d.split('-').map(Number);
+        const wd = WEEK[new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10))).getDay()];
+        const tot = r.milkMl + r.mealMl;
+        const snackTxt = (r.snackMl || r.snackG) ? fmtNum(r.snackMl + r.snackG) : '–';
+        return `<div class="lrow">
+          <span class="c0">${mm}.${dd}<em>${wd}</em></span>
+          <span class="${r.milkMl ? '' : 'zero'}">${r.milkMl ? fmtNum(r.milkMl) : '–'}</span>
+          <span class="${r.mealMl ? '' : 'zero'}">${r.mealMl ? fmtNum(r.mealMl) : '–'}</span>
+          <span class="${(r.snackMl || r.snackG) ? '' : 'zero'}">${snackTxt}</span>
+          <span class="tot">${fmtNum(tot)}</span>
+        </div>`;
+      }).join('');
+      document.getElementById('tMilk').textContent = fmtNum(st.milk);
+      document.getElementById('tMeal').textContent = fmtNum(st.meal);
+      document.getElementById('tSnack').textContent = (st.snackMl || st.snackG) ? fmtNum(st.snackMl + st.snackG) : '–';
+      document.getElementById('tAll').textContent = fmtNum(st.totalMl);
+    }
+    document.getElementById('mNote').textContent =
+      `단위 ml (간식은 g) · 합계는 분유+이유식 · 기록일 ${st.days}일`;
+
+    document.getElementById('mNext').disabled = monthKey() >= thisMonthKey();
+    document.getElementById('mPrev').disabled = false;
+  }
+
+  document.getElementById('mPrev').addEventListener('click', () => {
+    mMonth--; if (mMonth < 1) { mMonth = 12; mYear--; }
+    renderMonth();
+  });
+  document.getElementById('mNext').addEventListener('click', () => {
+    if (monthKey() >= thisMonthKey()) return;
+    mMonth++; if (mMonth > 12) { mMonth = 1; mYear++; }
+    renderMonth();
+  });
+
+  function safeName() {
+    return String(BABY.name || '아기').replace(/[\/\\:*?"<>|]/g, '').trim() || '아기';
+  }
+
+  function csvCell(v) {
+    const s = String(v == null ? '' : v);
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+
+  function buildCSV() {
+    const st = monthStats(mYear, mMonth);
+    const dim = daysInMonth(mYear, mMonth);
+    const lines = [];
+    const row = arr => lines.push(arr.map(csvCell).join(','));
+    row([`${BABY.name} 월간 먹은량`, `${mYear}년 ${mMonth}월`]);
+    row(['기간', `${mYear}-${pad(mMonth)}-01 ~ ${mYear}-${pad(mMonth)}-${pad(dim)}`]);
+    row(['분유 총량(ml)', fmtNum(st.milk), '분유 횟수', st.milkCnt]);
+    row(['이유식 총량(ml)', fmtNum(st.meal), '이유식 횟수', st.mealCnt]);
+    row(['간식 총량(g)', fmtNum(st.snackMl + st.snackG), '간식 횟수', st.snackCnt]);
+    row(['분유+이유식 합계(ml)', fmtNum(st.totalMl)]);
+    row(['일평균(ml)', fmtNum(Math.round(st.avg)), '기록일수', st.days]);
+    lines.push('');
+    row(['■ 일별 집계']);
+    row(['날짜', '요일', '분유(ml)', '이유식(ml)', '간식(g)', '분유+이유식(ml)', '분유 횟수', '이유식 횟수', '간식 횟수']);
+    st.foodDays.forEach(d => {
+      const r = st.byDay[d];
+      const dt = new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)));
+      row([d, WEEK[dt.getDay()], fmtNum(r.milkMl), fmtNum(r.mealMl), fmtNum(r.snackMl + r.snackG), fmtNum(r.milkMl + r.mealMl), r.milkCnt, r.mealCnt, r.snackCnt]);
+    });
+    row(['합계', '', fmtNum(st.milk), fmtNum(st.meal), fmtNum(st.snackMl + st.snackG), fmtNum(st.totalMl), st.milkCnt, st.mealCnt, st.snackCnt]);
+    lines.push('');
+    row(['■ 상세 내역']);
+    row(['날짜', '시간', '구분', '양', '메모']);
+    st.detail.forEach(it => {
+      const kind = isSnackEntry(it) ? '간식' : (NAMES[it.type] || it.type || '');
+      row([it.date, it.time || '', kind, it.amount || '', it.note || '']);
+    });
+    if (!st.detail.length) row(['(기록 없음)']);
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function downloadCSV() {
+    const csv = '\uFEFF' + buildCSV();
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${safeName()}_월간먹은량_${mYear}-${pad(mMonth)}.csv`;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 4000);
+    toast('CSV 파일을 만들었어요 · 저장/공유 시트를 확인해 주세요');
+  }
+
+  function summaryText() {
+    const st = monthStats(mYear, mMonth);
+    return [
+      `[${BABY.name} 월간 먹은량] ${mYear}년 ${mMonth}월`,
+      `· 분유 ${fmtNum(st.milk)}ml (${st.milkCnt}회)`,
+      `· 이유식 ${fmtNum(st.meal)}ml (${st.mealCnt}회)`,
+      `· 간식 ${fmtNum(st.snackMl + st.snackG)}${st.snackMl ? 'ml' : 'g'} (${st.snackCnt}회)`,
+      `· 분유+이유식 합계 ${fmtNum(st.totalMl)}ml`,
+      `· 일평균 ${fmtNum(Math.round(st.avg))}ml (기록일 ${st.days}일 기준)`
+    ].join('\n');
+  }
+
+  // 복사가 막힌 화면에서는 글이 담긴 시트를 열어 전체 선택된 상태로 보여 줍니다.
+  function copySummary() {
+    openSumSheet(summaryText(), '월간 요약');
+  }
+
+  function openSumSheet(text, title) {
+    document.getElementById('sumTitle').textContent = title || '요약';
+    document.getElementById('sumText').textContent = text;
+    document.body.classList.add('sheet-open');
+    document.getElementById('sumBackdrop').classList.add('open');
+    document.getElementById('sumSheet').classList.add('open');
+    try {
+      const el = document.getElementById('sumText');
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) {}
+  }
+
+  function closeSumSheet() {
+    document.getElementById('sumSheet').classList.remove('open');
+    document.getElementById('sumBackdrop').classList.remove('open');
+    if (!document.getElementById('editSheet').classList.contains('open') &&
+        !document.getElementById('vacSheet').classList.contains('open')) {
+      document.body.classList.remove('sheet-open');
+    }
+  }
+
+  document.getElementById('sumClose').addEventListener('click', closeSumSheet);
+  document.getElementById('sumDone').addEventListener('click', closeSumSheet);
+  document.getElementById('sumBackdrop').addEventListener('click', closeSumSheet);
+
+  document.getElementById('csvBtn').addEventListener('click', downloadCSV);
+  document.getElementById('copyBtn').addEventListener('click', copySummary);
+
+  /* ---------- 하루 기록 요약 복사 ---------- */
+  function daySummaryText() {
+    const logs = getAllLogs().filter(x => x.date === currentDate);
+    const label = currentDate === todayStr()
+      ? '오늘'
+      : `${Number(currentDate.slice(0, 4))}년 ${Number(currentDate.slice(5, 7))}월 ${Number(currentDate.slice(8, 10))}일`;
+    const lines = [`[${BABY.name} ${label} 육아 기록]`];
+    const info = ageInfo(currentDate);
+    if (info) lines.push(`D+${info.dPlus} · 만 ${info.months}개월`);
+    if (!logs.length) {
+      lines.push('', '아직 기록이 없어요.');
+      return lines.join('\n');
+    }
+
+    let milkMl = 0, milkCnt = 0, mealMl = 0, mealCnt = 0;
+    let snackMl = 0, snackG = 0, snackCnt = 0, diaperCnt = 0, pee = 0, poo = 0;
+    logs.forEach(item => {
+      if (isSnackEntry(item)) {
+        const a = parseAmount(item.amount);
+        snackCnt++; snackMl += a.ml; snackG += a.g;
+      } else if (item.type === 'meal') {
+        const a = parseAmount(item.amount);
+        mealCnt++; mealMl += a.ml + a.g;
+      } else if (item.type === 'milk') {
+        milkCnt++; milkMl += parseAmount(item.amount).ml;
+      } else if (item.type === 'diaper') {
+        diaperCnt++;
+        const txt = `${item.amount || ''} ${item.note || ''}`;
+        if (txt.includes('소변') || txt.includes('쉬')) pee++;
+        if (txt.includes('대변') || txt.includes('응가')) poo++;
+      }
+    });
+
+    lines.push(`· 분유 ${fmtNum(milkMl)}ml (${milkCnt}회)`);
+    lines.push(`· 이유식 ${fmtNum(mealMl)}ml (${mealCnt}회)`);
+    if (snackCnt) lines.push(`· 간식 ${fmtQty(snackMl, snackG)} (${snackCnt}회)`);
+    lines.push(`· 먹은 총량 ${fmtNum(milkMl + mealMl)}ml (분유+이유식)`);
+    if (diaperCnt) lines.push(`· 기저귀 ${diaperCnt}회 (소변 ${pee} · 대변 ${poo})`);
+
+    lines.push('', '■ 시간순 기록');
+    logs.slice().sort((a, b) => (a.time || '').localeCompare(b.time || '')).forEach(it => {
+      const kind = isSnackEntry(it) ? '간식' : (NAMES[it.type] || '기록');
+      const bits = [it.time || '', kind];
+      if (it.amount) bits.push(it.amount);
+      if (it.note) bits.push(it.note);
+      lines.push('· ' + bits.join(' · '));
+    });
+    return lines.join('\n');
+  }
+
+  function copyDayLog() {
+    const text = daySummaryText();
+    const fallback = () => openSumSheet(text, '이 날 기록');
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => toast('이 날 기록을 복사했어요'),
+          fallback
+        );
+        return;
+      }
+    } catch (e) {}
+    fallback();
+  }
+
+  document.getElementById('dayCopyBtn').addEventListener('click', copyDayLog);
+
+  /* ================= 예방접종 ================= */
+  const VAC_GROUPS = [
+    { key: 'g0', title: '출생 ~ 생후 1개월' },
+    { key: 'g246', title: '생후 2 · 4 · 6개월' },
+    { key: 'g1215', title: '생후 12 ~ 15개월' },
+    { key: 'g1223', title: '생후 12 ~ 23개월' },
+    { key: 'g1518', title: '생후 15 ~ 18개월' },
+    { key: 'g2435', title: '생후 24 ~ 35개월' },
+    { key: 'g46', title: '만 4 ~ 6세' },
+    { key: 'g6', title: '만 6세' },
+    { key: 'g1112', title: '만 11 ~ 12세' },
+    { key: 'g12', title: '만 12세' },
+    { key: 'gyear', title: '매년 (인플루엔자)' },
+    { key: 'gcustom', title: '직접 추가한 접종' }
+  ];
+
+  // 질병관리청 표준예방접종 일정표 — 아이 생일 기준 개월 수로 계산
+  const VAC_DEFS = [
+    { id: 'hepb_1', name: 'B형간염 1차', g: 'g0', label: '출생 시', f: [0, 0], t: [0, 0], note: '출생 후 가급적 24시간 이내 접종해요.' },
+    { id: 'bcg_1', name: '결핵(BCG) 1회', g: 'g0', label: '생후 4주 이내', f: [0, 0], t: [0, 28], note: '피내용(국가지원) 또는 경피용(본인부담) 중 하나를 접종해요. 피내용은 생후 4주 이내가 표준이에요.' },
+    { id: 'hepb_2', name: 'B형간염 2차', g: 'g0', label: '생후 1개월', f: [1, 0], t: [2, 29], note: '1차 접종 후 1개월 뒤 접종해요.' },
+    { id: 'dtap_1', name: 'DTaP 1차 (디프테리아·파상풍·백일해)', g: 'g246', label: '생후 2개월', f: [2, 0], t: [3, 29] },
+    { id: 'ipv_1', name: '폴리오(IPV) 1차', g: 'g246', label: '생후 2개월', f: [2, 0], t: [3, 29] },
+    { id: 'hib_1', name: 'Hib 1차 (b형헤모필루스인플루엔자)', g: 'g246', label: '생후 2개월', f: [2, 0], t: [3, 29] },
+    { id: 'pcv_1', name: '폐렴구균(PCV) 1차', g: 'g246', label: '생후 2개월', f: [2, 0], t: [3, 29] },
+    { id: 'rv_1', name: '로타바이러스 1차', g: 'g246', label: '생후 2개월', f: [2, 0], t: [3, 29], note: '1차는 생후 14주 6일까지 접종해야 해요(경구 백신). 2·3차는 생후 8개월 0일까지예요.' },
+    { id: 'dtap_2', name: 'DTaP 2차', g: 'g246', label: '생후 4개월', f: [4, 0], t: [5, 29] },
+    { id: 'ipv_2', name: '폴리오(IPV) 2차', g: 'g246', label: '생후 4개월', f: [4, 0], t: [5, 29] },
+    { id: 'hib_2', name: 'Hib 2차', g: 'g246', label: '생후 4개월', f: [4, 0], t: [5, 29] },
+    { id: 'pcv_2', name: '폐렴구균(PCV) 2차', g: 'g246', label: '생후 4개월', f: [4, 0], t: [5, 29] },
+    { id: 'rv_2', name: '로타바이러스 2차', g: 'g246', label: '생후 4개월', f: [4, 0], t: [5, 29] },
+    { id: 'dtap_3', name: 'DTaP 3차', g: 'g246', label: '생후 6개월', f: [6, 0], t: [7, 29] },
+    { id: 'ipv_3', name: '폴리오(IPV) 3차', g: 'g246', label: '생후 6개월', f: [6, 0], t: [18, 0], note: '3차는 생후 6~18개월 사이에 접종할 수 있어요.' },
+    { id: 'hib_3', name: 'Hib 3차', g: 'g246', label: '생후 6개월', f: [6, 0], t: [7, 29] },
+    { id: 'pcv_3', name: '폐렴구균(PCV) 3차', g: 'g246', label: '생후 6개월', f: [6, 0], t: [7, 29] },
+    { id: 'rv_3', name: '로타바이러스 3차', g: 'g246', label: '생후 6개월 (RV5만)', f: [6, 0], t: [8, 0], note: '5가 백신(RV5)만 3차까지 접종해요. 2가 백신(RV1)은 2차로 끝나요.' },
+    { id: 'hepb_3', name: 'B형간염 3차', g: 'g246', label: '생후 6개월', f: [6, 0], t: [18, 0], note: '생후 6~18개월 사이에 접종할 수 있어요.' },
+    { id: 'hib_4', name: 'Hib 4차', g: 'g1215', label: '생후 12~15개월', f: [12, 0], t: [15, 29] },
+    { id: 'pcv_4', name: '폐렴구균(PCV) 4차', g: 'g1215', label: '생후 12~15개월', f: [12, 0], t: [15, 29] },
+    { id: 'mmr_1', name: 'MMR 1차 (홍역·유행성이하선염·풍진)', g: 'g1215', label: '생후 12~15개월', f: [12, 0], t: [15, 29] },
+    { id: 'var_1', name: '수두 1회', g: 'g1215', label: '생후 12~15개월', f: [12, 0], t: [15, 29] },
+    { id: 'hepa_1', name: 'A형간염 1차', g: 'g1223', label: '생후 12~23개월', f: [12, 0], t: [23, 29] },
+    { id: 'hepa_2', name: 'A형간염 2차', g: 'g1223', label: '1차 접종 6개월 후', rel: { prev: 'hepa_1', months: 6 }, note: '1차 접종일을 입력하면 예정일이 자동으로 계산돼요.' },
+    { id: 'ijev_1', name: '일본뇌염(사백신) 1차', g: 'g1223', label: '생후 12~23개월', f: [12, 0], t: [23, 29], note: '사백신은 12~23개월에 1·2차(1개월 간격), 24~35개월 3차, 6세 4차, 12세 5차까지 접종해요.' },
+    { id: 'ijev_2', name: '일본뇌염(사백신) 2차', g: 'g1223', label: '1차 접종 1개월 후', rel: { prev: 'ijev_1', months: 1 } },
+    { id: 'ljev_1', name: '일본뇌염(생백신) 1차', g: 'g1223', label: '생후 12~23개월', f: [12, 0], t: [23, 29], note: '생백신(이모젭)은 본인부담이에요. 사백신과 생백신 중 하나를 골라 접종해요.' },
+    { id: 'ljev_2', name: '일본뇌염(생백신) 2차', g: 'g1223', label: '1차 접종 12개월 후', rel: { prev: 'ljev_1', months: 12 } },
+    { id: 'dtap_4', name: 'DTaP 4차', g: 'g1518', label: '생후 15~18개월', f: [15, 0], t: [18, 29] },
+    { id: 'ijev_3', name: '일본뇌염(사백신) 3차', g: 'g2435', label: '2차 접종 11개월 후 (24~35개월)', rel: { prev: 'ijev_2', months: 11 } },
+    { id: 'dtap_5', name: 'DTaP 5차', g: 'g46', label: '만 4~6세', f: [48, 0], t: [83, 0] },
+    { id: 'ipv_4', name: '폴리오(IPV) 4차', g: 'g46', label: '만 4~6세', f: [48, 0], t: [83, 0] },
+    { id: 'mmr_2', name: 'MMR 2차', g: 'g46', label: '만 4~6세', f: [48, 0], t: [83, 0] },
+    { id: 'ijev_4', name: '일본뇌염(사백신) 4차', g: 'g6', label: '만 6세', f: [72, 0], t: [83, 0] },
+    { id: 'tdap_6', name: 'Tdap 6차 (파상풍·디프테리아·백일해)', g: 'g1112', label: '만 11~12세', f: [132, 0], t: [155, 0] },
+    { id: 'ijev_5', name: '일본뇌염(사백신) 5차', g: 'g12', label: '만 12세', f: [144, 0], t: [155, 0] },
+    { id: 'hpv_1', name: 'HPV 1차 (사람유두종바이러스)', g: 'g12', label: '만 12세', f: [144, 0], t: [155, 0], note: '만 12세 여아는 6개월 간격 2회, 국가지원은 2가·4가 백신이에요.' },
+    { id: 'hpv_2', name: 'HPV 2차', g: 'g12', label: '1차 접종 6개월 후', rel: { prev: 'hpv_1', months: 6 } },
+    { id: 'flu_1', name: '인플루엔자 (독감)', g: 'gyear', label: '생후 6개월부터 매년', f: [6, 0], t: [18, 0], note: '2026-2027절기 어린이 무료접종은 2026.9.21~2027.4.30이에요. 처음 접종이면 4주 간격 2회, 이후 매년 1회예요.' }
+  ];
+
+  function birthPlus(months, days) {
+    const total = (BIRTH.y * 12 + (BIRTH.m - 1)) + months;
+    const y = Math.floor(total / 12);
+    const m = (total % 12) + 1;
+    const dim = new Date(y, m, 0).getDate();
+    const d = Math.min(BIRTH.d, dim);
+    const dt = new Date(y, m - 1, d + (days || 0));
+    return isoOf(dt);
+  }
+
+  function addMonthsISO(isoStr, n) {
+    const [y, m, d] = isoStr.split('-').map(Number);
+    const total = (y * 12 + (m - 1)) + n;
+    const ny = Math.floor(total / 12);
+    const nm = (total % 12) + 1;
+    const dim = new Date(ny, nm, 0).getDate();
+    return `${ny}-${pad(nm)}-${pad(Math.min(d, dim))}`;
+  }
+
+  function dot(isoStr) {
+    if (!isoStr) return '';
+    const [y, m, d] = isoStr.split('-').map(Number);
+    return `${y}.${pad(m)}.${pad(d)}`;
+  }
+
+  function readVac(id) {
+    const raw = localStorage.getItem('vac:' + id);
+    if (!raw) return null;
+    try {
+      const v = JSON.parse(raw);
+      return (v && typeof v === 'object') ? v : null;
+    } catch (e) { return null; }
+  }
+
+  function loadCustomDefs() {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith('vac:custom_')) continue;
+      const v = readVac(k.slice(4));
+      out.push({
+        id: k.slice(4),
+        name: (v && v.name) || '내가 추가한 접종',
+        g: 'gcustom',
+        label: (v && v.memo) || '직접 추가',
+        custom: true,
+        note: (v && v.memo) || ''
+      });
+    }
+    return out.sort((a, b) => a.id.localeCompare(b.id));
+  }
+
+  function vacRange(item) {
+    if (item.custom) return null;
+    if (item.rel) {
+      const prev = readVac(item.rel.prev);
+      if (!prev || !prev.date) return null;
+      const from = addMonthsISO(prev.date, item.rel.months);
+      return { from, to: addMonthsISO(from, 2) };
+    }
+    if (!item.f || !item.t) return null;
+    return { from: birthPlus(item.f[0], item.f[1]), to: birthPlus(item.t[0], item.t[1]) };
+  }
+
+  const vacSheetEl = document.getElementById('vacSheet');
+  const vacBackdropEl = document.getElementById('vacBackdrop');
+  let vacEditingId = null;
+  let vacEditingCustom = false;
+  let vacDoneFlag = false;
+
+  function openVacSheet(id) {
+    const defs = VAC_DEFS.concat(loadCustomDefs());
+    const item = defs.filter(x => x.id === id)[0];
+    if (!item) return;
+    const data = readVac(id) || {};
+    const range = vacRange(Object.assign({}, item, data.custom ? {} : {}));
+
+    vacEditingId = id;
+    vacEditingCustom = !!item.custom;
+    vacDoneFlag = !!data.done;
+
+    document.getElementById('vacSheetTitle').textContent = item.name;
+    const when = range
+      ? `${item.label} · 예정 ${dot(range.from)}${range.to !== range.from ? ' ~ ' + dot(range.to) : ''}`
+      : (item.label || '');
+    document.getElementById('vacSheetWhen').textContent = when;
+
+    const noteEl = document.getElementById('vacSheetNote');
+    const noteTxt = data.custom ? (data.memo || item.note || '') : (item.note || '');
+    if (noteTxt) { noteEl.textContent = noteTxt; noteEl.hidden = false; } else { noteEl.hidden = true; }
+
+    document.getElementById('vacDoneToggle').classList.toggle('on', vacDoneFlag);
+    document.getElementById('vacDoneToggle').setAttribute('aria-checked', vacDoneFlag ? 'true' : 'false');
+    document.getElementById('vacToggleHint').textContent = vacDoneFlag ? '완료로 표시됨' : '완료했다면 켜 주세요';
+    document.getElementById('vacDate').value = data.date || '';
+    document.getElementById('vacPlace').value = data.place || '';
+    document.getElementById('vacNote').value = data.note || '';
+    document.getElementById('vacRemove').hidden = !item.custom;
+    document.getElementById('vacReset').hidden = false;
+
+    document.body.classList.add('sheet-open');
+    vacBackdropEl.classList.add('open');
+    vacSheetEl.classList.add('open');
+  }
+
+  function closeVacSheet() {
+    vacEditingId = null;
+    vacSheetEl.classList.remove('open');
+    vacBackdropEl.classList.remove('open');
+    document.body.classList.remove('sheet-open');
+  }
+
+  document.getElementById('vacDoneToggle').addEventListener('click', () => {
+    vacDoneFlag = !vacDoneFlag;
+    const t = document.getElementById('vacDoneToggle');
+    t.classList.toggle('on', vacDoneFlag);
+    t.setAttribute('aria-checked', vacDoneFlag ? 'true' : 'false');
+    document.getElementById('vacToggleHint').textContent = vacDoneFlag ? '완료로 표시됨' : '완료했다면 켜 주세요';
+    const dateEl = document.getElementById('vacDate');
+    if (vacDoneFlag && !dateEl.value) dateEl.value = todayStr();
+  });
+
+  document.getElementById('vacSave').addEventListener('click', () => {
+    if (!vacEditingId) return;
+    const id = vacEditingId;
+    const prev = readVac(id) || {};
+    const payload = Object.assign({}, prev, {
+      done: vacDoneFlag,
+      date: document.getElementById('vacDate').value || '',
+      place: document.getElementById('vacPlace').value.trim(),
+      note: document.getElementById('vacNote').value.trim()
+    });
+    if (vacEditingCustom) {
+      const defs = VAC_DEFS.concat(loadCustomDefs());
+      const item = defs.filter(x => x.id === id)[0];
+      if (item && !payload.name) payload.name = item.name;
+      if (item && !payload.memo) payload.memo = item.memo || '';
+    }
+    const empty = !payload.done && !payload.date && !payload.place && !payload.note &&
+      !payload.name && !payload.memo;
+    if (empty) localStorage.removeItem('vac:' + id);
+    else localStorage.setItem('vac:' + id, JSON.stringify(payload));
+
+    closeVacSheet();
+    renderVac();
+    renderMonth();
+    toast('접종 기록을 저장했어요');
+  });
+
+  document.getElementById('vacReset').addEventListener('click', () => {
+    if (!vacEditingId) return;
+    const id = vacEditingId;
+    if (vacEditingCustom) {
+      // 직접 추가한 접종은 이름·메모를 남기고 기록만 비웁니다
+      const prev = readVac(id) || {};
+      localStorage.setItem('vac:' + id, JSON.stringify({ custom: true, name: prev.name || '내가 추가한 접종', memo: prev.memo || '', done: false, date: '', place: '', note: '' }));
+    } else {
+      localStorage.removeItem('vac:' + id);
+    }
+    closeVacSheet();
+    renderVac();
+    toast('기록을 비웠어요');
+  });
+
+  document.getElementById('vacRemove').addEventListener('click', () => {
+    if (!vacEditingId) return;
+    localStorage.removeItem('vac:' + vacEditingId);
+    closeVacSheet();
+    renderVac();
+    toast('목록에서 삭제했어요');
+  });
+
+  document.getElementById('vacCancel').addEventListener('click', closeVacSheet);
+  document.getElementById('vacClose').addEventListener('click', closeVacSheet);
+  vacBackdropEl.addEventListener('click', closeVacSheet);
+
+  let vacFilter = 'all';
+  document.getElementById('vcFilter').addEventListener('click', e => {
+    const b = e.target.closest('.fchip');
+    if (!b) return;
+    vacFilter = b.dataset.f;
+    document.querySelectorAll('#vcFilter .fchip').forEach(c => c.classList.toggle('active', c === b));
+    renderVac();
+  });
+
+  function diffDays(fromIso, toIso) {
+    const a = new Date(fromIso + 'T00:00:00');
+    const b = new Date(toIso + 'T00:00:00');
+    return Math.round((b - a) / DAY_MS);
+  }
+
+  function renderVac() {
+    const today = todayStr();
+    const customs = loadCustomDefs();
+    const items = VAC_DEFS.map(def => {
+      const data = readVac(def.id) || {};
+      const range = vacRange(def);
+      return { def, data, range, done: !!data.done, custom: false };
+    }).concat(customs.map(def => {
+      const data = readVac(def.id) || {};
+      return { def, data, range: null, done: !!data.done, custom: true };
+    }));
+
+    const doneCount = items.filter(x => x.done).length;
+    document.getElementById('vcDone').textContent = String(doneCount);
+    document.getElementById('vcAll').textContent = String(items.length);
+    document.getElementById('vcProgBar').style.width = items.length ? `${Math.round((doneCount / items.length) * 100)}%` : '0%';
+
+    // 다음에 챙길 접종: 미완료 + 오늘 이후까지 접종 가능한 항목 중 예정일이 가장 이른 것
+    const pending = items.filter(x => !x.done && x.range);
+    const open = pending.filter(x => x.range.to >= today)
+      .sort((a, b) => a.range.from.localeCompare(b.range.from));
+    const next = open[0] || null;
+    const nk = document.getElementById('vcNextK');
+    const nn = document.getElementById('vcNextName');
+    const nw = document.getElementById('vcNextWhen');
+    if (next) {
+      const nowItems = open.filter(x => x.range.from <= today);
+      const isNow = next.range.from <= today;
+      nk.textContent = isNow ? '지금 챙길 접종' : '다음 접종';
+      nn.textContent = next.def.name;
+      let tail = '';
+      if (isNow) tail = `접종 시기예요 · ${dot(next.range.from)} ~ ${dot(next.range.to)}`;
+      else tail = `${dot(next.range.from)}부터 · D-${diffDays(today, next.range.from)}`;
+      nw.innerHTML = `<b>${escapeHtml(tail)}</b>` +
+        (nowItems.length > 1 ? `<br>지금 접종 시기인 항목이 ${nowItems.length}건이에요` : '');
+    } else if (pending.length) {
+      nk.textContent = '기록을 채워 주세요';
+      nn.textContent = '지난 예정 접종이 있어요';
+      nw.textContent = `${pending.length}건이 예정일이 지났어요. 접종한 항목은 탭해서 날짜를 남겨 주세요.`;
+    } else {
+      nk.textContent = '일정 완료';
+      nn.textContent = '표준 일정을 모두 기록했어요';
+      nw.textContent = '인플루엔자는 매년 접종이에요.';
+    }
+
+    const shown = items.filter(x => {
+      if (vacFilter === 'done') return x.done;
+      if (vacFilter === 'todo') return !x.done;
+      return true;
+    });
+
+    const listEl = document.getElementById('vacList');
+    let html = '';
+    VAC_GROUPS.forEach(grp => {
+      const inGroup = shown.filter(x => x.def.g === grp.key);
+      if (!inGroup.length) return;
+      inGroup.sort((a, b) => {
+        if (a.custom || b.custom) return 0;
+        const af = a.range ? a.range.from : '9999';
+        const bf = b.range ? b.range.from : '9999';
+        return af.localeCompare(bf);
+      });
+      html += `<div class="vgroup">${grp.title}</div>`;
+      inGroup.forEach(x => {
+        let cls, pill;
+        if (x.done) {
+          cls = 'done'; pill = '<span class="vpill done">완료</span>';
+        } else if (x.custom) {
+          cls = ''; pill = '<span class="vpill none">기록 전</span>';
+        } else if (!x.range) {
+          cls = ''; pill = '<span class="vpill wait">1차 후</span>';
+        } else if (today > x.range.to) {
+          cls = ''; pill = '<span class="vpill none">미기록</span>';
+        } else if (today >= x.range.from) {
+          cls = 'soon'; pill = '<span class="vpill soon">시기</span>';
+        } else {
+          cls = ''; pill = `<span class="vpill later">D-${diffDays(today, x.range.from)}</span>`;
+        }
+        let meta;
+        if (x.done) {
+          const bits = [];
+          if (x.data.date) bits.push(`접종일 ${dot(x.data.date)}`);
+          if (x.data.place) bits.push(x.data.place);
+          if (!bits.length) bits.push('완료로 표시됨');
+          meta = bits.join(' · ');
+        } else if (x.custom) {
+          meta = x.def.label || '직접 추가';
+        } else if (!x.range) {
+          meta = x.def.label || '1차 접종일을 입력하면 계산돼요';
+        } else {
+          const same = x.range.from === x.range.to;
+          meta = `${x.def.label} · ${dot(x.range.from)}${same ? '' : ' ~ ' + dot(x.range.to)}`;
+        }
+        html += `<button class="vitem ${cls}" data-vid="${escapeHtml(x.def.id)}">
+          <span class="vdot">✓</span>
+          <span class="vmain">
+            <span class="vname">${escapeHtml(x.def.name)}</span>
+            <span class="vmeta">${escapeHtml(meta)}</span>
+          </span>
+          ${pill}
+        </button>`;
+      });
+    });
+    if (!html) {
+      html = '<div class="empty">조건에 맞는 접종이 없어요.</div>';
+    }
+    listEl.innerHTML = html;
+  }
+
+  document.getElementById('vacList').addEventListener('click', e => {
+    const b = e.target.closest('.vitem');
+    if (b && b.dataset.vid) openVacSheet(b.dataset.vid);
+  });
+
+  // 선택·기타 접종 직접 추가
+  const vacFormEl = document.getElementById('vacForm');
+  document.getElementById('addVacBtn').addEventListener('click', () => {
+    vacFormEl.hidden = !vacFormEl.hidden;
+    if (!vacFormEl.hidden) document.getElementById('nvName').focus();
+  });
+  document.getElementById('nvCancel').addEventListener('click', () => {
+    vacFormEl.hidden = true;
+    document.getElementById('nvName').value = '';
+    document.getElementById('nvMemo').value = '';
+  });
+  document.getElementById('nvSave').addEventListener('click', () => {
+    const name = document.getElementById('nvName').value.trim();
+    const memo = document.getElementById('nvMemo').value.trim();
+    if (!name) { toast('접종 이름을 적어 주세요'); return; }
+    const id = 'custom_' + Date.now();
+    localStorage.setItem('vac:' + id, JSON.stringify({ custom: true, name, memo, done: false, date: '', place: '', note: '' }));
+    document.getElementById('nvName').value = '';
+    document.getElementById('nvMemo').value = '';
+    vacFormEl.hidden = true;
+    renderVac();
+    toast('접종을 추가했어요');
+  });
+
+  /* ===================== 성장 기록 · 건강검진 · 첫 순간 ===================== */
+  /* 성장 기준: 질병관리청·대한소아청소년과학회 「2017 소아청소년 성장도표」 남아 0~24개월
+     (0~35개월 구간은 WHO Child Growth Standards 2006 기준이라 WHO의 LMS 값을 그대로 씁니다)
+     LMS[월령] = [L, M, S] · REFP[월령] = [3,10,25,50,75,90,97] 백분위수 */
+  const LMS = {height:[[1,49.8842,0.03795],[1,54.7244,0.03557],[1,58.4249,0.03424],[1,61.4292,0.03328],[1,63.886,0.03257],[1,65.9026,0.03204],[1,67.6236,0.03165],[1,69.1645,0.03139],[1,70.5994,0.03124],[1,71.9687,0.03117],[1,73.2812,0.03118],[1,74.5388,0.03125],[1,75.7488,0.03137],[1,76.9186,0.03154],[1,78.0497,0.03174],[1,79.1458,0.03197],[1,80.2113,0.03222],[1,81.2487,0.0325],[1,82.2587,0.03279],[1,83.2418,0.0331],[1,84.1996,0.03342],[1,85.1348,0.03376],[1,86.0477,0.0341],[1,86.941,0.03445],[1,87.8161,0.03479]],
+    weight:[[0.3487,3.3464,0.14602],[0.2297,4.4709,0.13395],[0.197,5.5675,0.12385],[0.1738,6.3762,0.11727],[0.1553,7.0023,0.11316],[0.1395,7.5105,0.1108],[0.1257,7.934,0.10958],[0.1134,8.297,0.10902],[0.1021,8.6151,0.10882],[0.0917,8.9014,0.10881],[0.082,9.1649,0.10891],[0.073,9.4122,0.10906],[0.0644,9.6479,0.10925],[0.0563,9.8749,0.10949],[0.0487,10.0953,0.10976],[0.0413,10.3108,0.11007],[0.0343,10.5228,0.11041],[0.0275,10.7319,0.11079],[0.0211,10.9385,0.11119],[0.0148,11.143,0.11164],[0.0087,11.3462,0.11211],[0.0029,11.5486,0.11261],[-0.0028,11.7504,0.11314],[-0.0083,11.9514,0.11369],[-0.0137,12.1515,0.11426]],
+    head:[[1,34.4618,0.0369],[1,37.2759,0.0313],[1,39.1285,0.03],[1,40.5135,0.0292],[1,41.6317,0.0287],[1,42.5576,0.0284],[1,43.3306,0.0282],[1,43.9803,0.028],[1,44.53,0.028],[1,44.9998,0.0279],[1,45.4051,0.0279],[1,45.7573,0.0279],[1,46.0661,0.0279],[1,46.3395,0.0279],[1,46.5844,0.0279],[1,46.806,0.0279],[1,47.0088,0.028],[1,47.1962,0.028],[1,47.3711,0.028],[1,47.5357,0.028],[1,47.6919,0.0281],[1,47.8408,0.0281],[1,47.9833,0.0281],[1,48.1201,0.0282],[1,48.2515,0.0282]]};
+  const REFP = {height:[[46.3,47.5,48.6,49.9,51.2,52.3,53.4],[51.1,52.2,53.4,54.7,56,57.2,58.4],[54.7,55.9,57.1,58.4,59.8,61,62.2],[57.6,58.8,60.1,61.4,62.8,64,65.3],[60,61.2,62.5,63.9,65.3,66.6,67.8],[61.9,63.2,64.5,65.9,67.3,68.6,69.9],[63.6,64.9,66.2,67.6,69.1,70.4,71.6],[65.1,66.4,67.7,69.2,70.6,71.9,73.2],[66.5,67.8,69.1,70.6,72.1,73.4,74.7],[67.7,69.1,70.5,72,73.5,74.8,76.2],[69,70.4,71.7,73.3,74.8,76.2,77.6],[70.2,71.6,73,74.5,76.1,77.5,78.9],[71.3,72.7,74.1,75.7,77.4,78.8,80.2],[72.4,73.8,75.3,76.9,78.6,80,81.5],[73.4,74.9,76.4,78,79.7,81.2,82.7],[74.4,75.9,77.4,79.1,80.9,82.4,83.9],[75.4,76.9,78.5,80.2,82,83.5,85.1],[76.3,77.9,79.5,81.2,83,84.6,86.2],[77.2,78.8,80.4,82.3,84.1,85.7,87.3],[78.1,79.7,81.4,83.2,85.1,86.8,88.4],[78.9,80.6,82.3,84.2,86.1,87.8,89.5],[79.7,81.5,83.2,85.1,87.1,88.8,90.5],[80.5,82.3,84.1,86,88,89.8,91.6],[81.3,83.1,84.9,86.9,89,90.8,92.6],[82.1,83.9,85.8,87.8,89.9,91.7,93.6]],
+    weight:[[2.51,2.76,3.03,3.35,3.69,4.01,4.35],[3.45,3.75,4.08,4.47,4.89,5.29,5.71],[4.39,4.74,5.12,5.57,6.05,6.51,6.99],[5.09,5.48,5.89,6.38,6.9,7.4,7.92],[5.64,6.05,6.48,7,7.55,8.08,8.63],[6.08,6.51,6.97,7.51,8.09,8.64,9.22],[6.44,6.89,7.37,7.93,8.54,9.12,9.72],[6.74,7.21,7.71,8.3,8.93,9.53,10.16],[7.01,7.49,8,8.62,9.27,9.89,10.55],[7.24,7.74,8.27,8.9,9.58,10.22,10.9],[7.45,7.96,8.51,9.16,9.86,10.53,11.23],[7.65,8.18,8.74,9.41,10.13,10.82,11.54],[7.85,8.38,8.96,9.65,10.38,11.09,11.83],[8.03,8.58,9.17,9.87,10.63,11.36,12.12],[8.2,8.77,9.37,10.1,10.87,11.61,12.4],[8.38,8.95,9.57,10.31,11.1,11.87,12.67],[8.54,9.13,9.77,10.52,11.34,12.12,12.94],[8.71,9.31,9.96,10.73,11.56,12.37,13.21],[8.87,9.48,10.15,10.94,11.79,12.61,13.48],[9.03,9.66,10.33,11.14,12.01,12.85,13.74],[9.19,9.83,10.52,11.35,12.24,13.1,14.01],[9.34,10,10.7,11.55,12.46,13.34,14.27],[9.5,10.16,10.89,11.75,12.68,13.58,14.54],[9.65,10.33,11.07,11.95,12.9,13.83,14.8],[9.8,10.5,11.25,12.15,13.13,14.07,15.07]],
+    head:[[32.1,32.8,33.6,34.5,35.3,36.1,36.9],[35.1,35.8,36.5,37.3,38.1,38.8,39.5],[36.9,37.6,38.3,39.1,39.9,40.6,41.3],[38.3,39,39.7,40.5,41.3,42,42.7],[39.4,40.1,40.8,41.6,42.4,43.2,43.9],[40.3,41,41.7,42.6,43.4,44.1,44.8],[41,41.8,42.5,43.3,44.2,44.9,45.6],[41.7,42.4,43.1,44,44.8,45.6,46.3],[42.2,42.9,43.7,44.5,45.4,46.1,46.9],[42.6,43.4,44.2,45,45.8,46.6,47.4],[43,43.8,44.6,45.4,46.3,47,47.8],[43.4,44.1,44.9,45.8,46.6,47.4,48.2],[43.6,44.4,45.2,46.1,46.9,47.7,48.5],[43.9,44.7,45.5,46.3,47.2,48,48.8],[44.1,44.9,45.7,46.6,47.5,48.3,49],[44.3,45.1,45.9,46.8,47.7,48.5,49.3],[44.5,45.3,46.1,47,47.9,48.7,49.5],[44.7,45.5,46.3,47.2,48.1,48.9,49.7],[44.9,45.7,46.5,47.4,48.3,49.1,49.9],[45,45.8,46.6,47.5,48.4,49.2,50],[45.2,46,46.8,47.7,48.6,49.4,50.2],[45.3,46.1,46.9,47.8,48.7,49.6,50.4],[45.4,46.3,47.1,48,48.9,49.7,50.5],[45.6,46.4,47.2,48.1,49,49.9,50.7],[45.7,46.5,47.3,48.3,49.2,50,50.8]]};
+
+  const NMET = { height: '키', weight: '몸무게', head: '머리둘레' };
+  const MUNIT = { height: 'cm', weight: 'kg', head: 'cm' };
+
+  function numOf(v) {
+    if (v === null || v === undefined || v === '') return null;
+    const n = parseFloat(v);
+    return isFinite(n) ? n : null;
+  }
+  function showVal(mt, v) {
+    return mt === 'weight' ? String(Math.round(v * 100) / 100) : String(Math.round(v * 10) / 10);
+  }
+  function refVal(v) {
+    return String(Math.round(v * 10) / 10);
+  }
+  function stamp() {
+    return Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+  }
+  function readKey(k) {
+    try {
+      const v = JSON.parse(localStorage.getItem(k) || 'null');
+      return (v && typeof v === 'object') ? v : null;
+    } catch (e) { return null; }
+  }
+  function collect(prefix) {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.indexOf(prefix) !== 0) continue;
+      const v = readKey(k);
+      if (v) { v._key = k; v._id = k.slice(prefix.length); out.push(v); }
+    }
+    return out;
+  }
+  function monthsF(dateStr) {
+    if (!dateStr) return null;
+    const born = isoOf(new Date(BIRTH.y, BIRTH.m - 1, BIRTH.d));
+    const d = diffDays(born, dateStr);
+    return isFinite(d) ? d / 30.4375 : null;
+  }
+  function ageText(dateStr) {
+    const info = ageInfo(dateStr);
+    if (!info) return '태어나기 전';
+    const anchor = birthPlus(info.months, 0);
+    const dd = (anchor && anchor <= dateStr) ? diffDays(anchor, dateStr) : 0;
+    return `D+${info.dPlus} · 만 ${info.months}개월${dd > 0 ? ' ' + dd + '일' : ''}`;
+  }
+
+  /* --- 백분위 계산: 월령 사이는 LMS를 선형 보간 --- */
+  function lmsAt(mt, m) {
+    const T = LMS[mt];
+    const x = Math.max(0, Math.min(24, m));
+    const i = Math.min(23, Math.floor(x));
+    const f = x - i;
+    const a = T[i], b = T[i + 1];
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+  }
+  function normCdf(z) {
+    const t = 1 / (1 + 0.2316419 * Math.abs(z));
+    const d = 0.3989423 * Math.exp(-z * z / 2);
+    const p = 1 - d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return z > 0 ? p : 1 - p;
+  }
+  function pctOf(mt, dateStr, v) {
+    if (!(v > 0)) return null;
+    const m = monthsF(dateStr);
+    if (m == null || !isFinite(m) || m < 0) return null;
+    const p = lmsAt(mt, m);
+    const L = p[0], M = p[1], S = p[2];
+    if (!(M > 0) || !(S > 0)) return null;
+    const z = Math.abs(L) < 1e-6 ? Math.log(v / M) / S : (Math.pow(v / M, L) - 1) / (L * S);
+    return normCdf(z) * 100;
+  }
+  const PCT_BANDS = [
+    [0, 3, '3백분위 미만'], [3, 10, '3~10백분위'], [10, 25, '10~25백분위'], [25, 50, '25~50백분위'],
+    [50, 75, '50~75백분위'], [75, 90, '75~90백분위'], [90, 97, '90~97백분위'], [97, 101, '97백분위 이상']
+  ];
+  function pctInfo(p) {
+    if (p == null || !isFinite(p)) return null;
+    let band = PCT_BANDS[PCT_BANDS.length - 1][2];
+    for (let i = 0; i < PCT_BANDS.length; i++) {
+      if (p >= PCT_BANDS[i][0] && p < PCT_BANDS[i][1]) { band = PCT_BANDS[i][2]; break; }
+    }
+    let top = Math.round((100 - p) * 10) / 10;
+    if (top < 0.1) top = 0.1;
+    if (top > 99.9) top = 99.9;
+    const cls = (p < 3 || p > 97) ? 'pchip warn' : ((p < 10 || p > 90) ? 'pchip soft' : 'pchip');
+    return { band: band, top: top, cls: cls, p: p };
+  }
+  function pctChip(mt, dateStr, v) {
+    const info = pctInfo(pctOf(mt, dateStr, v));
+    if (!info) return '';
+    return `<span class="${info.cls}" title="또래 상위 약 ${info.top}%">${info.band}</span>`;
+  }
+
+  function openSheetNow(sheet, backdrop) {
+    document.body.classList.add('sheet-open');
+    backdrop.classList.add('open');
+    sheet.classList.add('open');
+  }
+  function closeSheetNow(sheet, backdrop) {
+    sheet.classList.remove('open');
+    backdrop.classList.remove('open');
+    if (!document.querySelector('.sheet.open')) document.body.classList.remove('sheet-open');
+  }
+  function armConfirm(btn, label, fn) {
+    if (btn.dataset.armed === '1') {
+      btn.dataset.armed = '0';
+      btn.textContent = label;
+      fn();
+      return;
+    }
+    btn.dataset.armed = '1';
+    btn.textContent = '정말 삭제할까요? 한 번 더 눌러 주세요';
+    setTimeout(() => {
+      if (btn.dataset.armed === '1') { btn.dataset.armed = '0'; btn.textContent = label; }
+    }, 4000);
+  }
+
+  /* ---------- 성장·검진 안의 서브 탭 ---------- */
+  let gSub = 'grow';
+  function setGSub(name) {
+    gSub = (name === 'chk') ? 'chk' : 'grow';
+    document.querySelectorAll('#panelGrow .sseg').forEach(b => {
+      const on = b.dataset.sub === gSub;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    document.getElementById('subGrow').hidden = gSub !== 'grow';
+    document.getElementById('subChk').hidden = gSub !== 'chk';
+    try { sessionStorage.setItem('baby:gsub', gSub); } catch (e) {}
+    if (gSub === 'grow') renderGrow(); else renderChk();
+  }
+  document.querySelectorAll('#panelGrow .sseg').forEach(b => {
+    b.addEventListener('click', () => setGSub(b.dataset.sub));
+  });
+
+  /* ================= 성장 기록 ================= */
+  let gMetric = 'height';
+  let growEditKey = null;
+  let growConfirmTimer = null;
+
+  function getGrowth() {
+    return collect('grow:').filter(x => x.date)
+      .sort((a, b) => (a.date + (a._key || '')).localeCompare(b.date + (b._key || '')));
+  }
+
+  function metricCell(mt, v, dateStr) {
+    const dim = (v == null) ? ' dim' : '';
+    return `<div class="g-num${dim}">
+      <span class="u2">${NMET[mt]}</span>
+      <span class="v">${v == null ? '–' : showVal(mt, v)}<span class="un">${v == null ? '' : MUNIT[mt]}</span></span>
+      <span class="p">${v == null ? '' : pctChip(mt, dateStr, v)}</span>
+    </div>`;
+  }
+
+  function renderGrow() {
+    const all = getGrowth();
+    const hero = document.getElementById('gHero');
+    const latest = all.length ? all[all.length - 1] : null;
+
+    if (latest) {
+      hero.innerHTML = '<div class="k">최근 측정</div>' +
+        '<div class="g-nums">' +
+        ['height', 'weight', 'head'].map(mt => metricCell(mt, numOf(latest[mt]), latest.date)).join('') +
+        '</div>' +
+        `<div class="g-when">${dot(latest.date)} · <b>${ageText(latest.date)}</b>${latest.memo ? ' · ' + escapeHtml(latest.memo) : ''}</div>`;
+    } else {
+      const today = todayStr();
+      const m0 = Math.max(0, Math.min(24, Math.floor(monthsF(today) || 0)));
+      hero.innerHTML = `<div class="k">오늘 기준 또래 중앙값 (만 ${m0}개월 남아)</div>` +
+        '<div class="g-nums">' +
+        ['height', 'weight', 'head'].map(mt =>
+          `<div class="g-num"><span class="u2">${NMET[mt]}</span><span class="v">${refVal(REFP[mt][m0][3])}<span class="un">${MUNIT[mt]}</span></span><span class="p"><span class="pchip">또래 50%</span></span></div>`
+        ).join('') +
+        '</div>' +
+        '<div class="g-when">아직 기록이 없어요. 아래 <b>＋ 키·몸무게 기록하기</b>로 첫 기록을 남겨 보세요.</div>';
+    }
+
+    document.getElementById('gCount').textContent = `${all.length}건`;
+    drawGChart();
+
+    const list = document.getElementById('gList');
+    if (!all.length) {
+      list.innerHTML = '<div class="empty">아직 성장 기록이 없어요.<br>병원·보건소에서 잰 키와 몸무게를 남겨 보세요.</div>';
+      return;
+    }
+    list.innerHTML = all.slice().reverse().map(e => {
+      const parts = e.date.split('-');
+      const vals = ['height', 'weight', 'head'].map(mt => {
+        const v = numOf(e[mt]);
+        if (v == null) return '';
+        return `<span class="gv">${NMET[mt]} <b>${showVal(mt, v)}</b><span class="u3">${MUNIT[mt]}</span> ${pctChip(mt, e.date, v)}</span>`;
+      }).join('');
+      const info = ageInfo(e.date);
+      return `<div class="grow-item" data-key="${escapeHtml(e._key)}">
+        <div class="grow-date">
+          <div class="dd">${Number(parts[1])}.${Number(parts[2])}</div>
+          <div class="dp">${info ? 'D+' + info.dPlus : '—'}</div>
+        </div>
+        <div class="grow-body">
+          <div class="grow-vals">${vals}</div>
+          ${e.memo ? `<div class="grow-memo">${escapeHtml(e.memo)}</div>` : ''}
+        </div>
+        <div class="grow-acts">
+          <button class="edit-btn" data-edit="${escapeHtml(e._key)}" aria-label="성장 기록 수정">수정</button>
+          <button class="del-btn" data-del="${escapeHtml(e._key)}" data-confirm="0" aria-label="성장 기록 삭제">삭제</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function drawGChart() {
+    const svg = document.getElementById('gChart');
+    if (!svg) return;
+    const mt = gMetric;
+    const W = 348, H = 186, PL = 30, PR = 10, PT = 12, PB = 22;
+    const all = getGrowth().filter(e => numOf(e[mt]) != null);
+
+    let maxAge = 0;
+    all.forEach(e => {
+      const m = monthsF(e.date);
+      if (m != null && m > maxAge) maxAge = m;
+    });
+    let maxM = Math.min(24, Math.max(12, Math.ceil(maxAge) + 2));
+    if (maxAge > 24) maxM = Math.ceil(maxAge);
+
+    const rows = [];
+    for (let i = 0; i <= maxM; i++) rows.push(REFP[mt][Math.min(24, i)]);
+
+    let lo = Infinity, hi = -Infinity;
+    rows.forEach(r => { lo = Math.min(lo, r[0]); hi = Math.max(hi, r[6]); });
+    all.forEach(e => { const v = numOf(e[mt]); lo = Math.min(lo, v); hi = Math.max(hi, v); });
+    const padV = (hi - lo) * 0.07;
+    lo -= padV; hi += padV;
+
+    const X = m => PL + (Math.max(0, Math.min(m, maxM)) / maxM) * (W - PL - PR);
+    const Y = v => PT + (1 - (v - lo) / (hi - lo)) * (H - PT - PB);
+    const pathOf = arr => arr.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const band = (aIdx, bIdx) => {
+      const top = rows.map((r, i) => [X(i), Y(r[bIdx])]);
+      const bot = rows.map((r, i) => [X(i), Y(r[aIdx])]);
+      return pathOf(top.concat(bot.reverse())) + ' Z';
+    };
+
+    let g = '';
+    for (let k = 0; k <= 2; k++) {
+      const v = lo + (hi - lo) * k / 2;
+      g += `<line class="g-grid" x1="${PL}" x2="${W - PR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/>`;
+      g += `<text class="g-txt" x="${PL - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end">${showVal(mt, v)}</text>`;
+    }
+    g += `<path class="g-band-outer" d="${band(0, 6)}"/>`;
+    g += `<path class="g-band-inner" d="${band(2, 4)}"/>`;
+    g += `<path class="g-mid" d="${pathOf(rows.map((r, i) => [X(i), Y(r[3])]))}"/>`;
+
+    const xTicks = [0, Math.round(maxM / 2), maxM];
+    xTicks.forEach(m => {
+      g += `<text class="g-txt" x="${X(m).toFixed(1)}" y="${H - PB + 14}" text-anchor="middle">${m}개월</text>`;
+    });
+
+    if (all.length) {
+      const bpts = all.map(e => [X(monthsF(e.date)), Y(numOf(e[mt]))]);
+      if (bpts.length > 1) {
+        g += `<path class="g-line" d="${pathOf(bpts)}"/>`;
+      }
+      bpts.forEach(p => {
+        g += `<circle class="g-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4"/>`;
+      });
+    }
+
+    svg.innerHTML = g;
+    svg.setAttribute('aria-label', `${NMET[mt]} 성장 곡선, 기록 ${all.length}건`);
+    document.getElementById('gChartTitle').textContent = `${NMET[mt]} 성장 곡선`;
+
+    const refAge = all.length
+      ? Math.max(0, Math.min(24, Math.round(monthsF(all[all.length - 1].date))))
+      : Math.max(0, Math.min(24, Math.floor(monthsF(todayStr()) || 0)));
+    const row = REFP[mt][refAge];
+    document.getElementById('gRef').innerHTML =
+      `만 ${refAge}개월 남아 또래 · 3% <b>${refVal(row[0])}${MUNIT[mt]}</b> · 50% <b>${refVal(row[3])}${MUNIT[mt]}</b> · 97% <b>${refVal(row[6])}${MUNIT[mt]}</b>`;
+  }
+
+  document.getElementById('gChips').addEventListener('click', e => {
+    const b = e.target.closest('.gchip');
+    if (!b) return;
+    gMetric = b.dataset.m;
+    document.querySelectorAll('#gChips .gchip').forEach(c => c.classList.toggle('active', c === b));
+    drawGChart();
+  });
+
+  /* 성장 기록 시트 */
+  const growSheetEl = document.getElementById('growSheet');
+  const growBackdropEl = document.getElementById('growBackdrop');
+
+  function updateGrowPreview() {
+    const d = document.getElementById('growDate').value || todayStr();
+    const bits = [];
+    [['height', 'growH'], ['weight', 'growW'], ['head', 'growC']].forEach(([mt, id]) => {
+      const v = numOf(document.getElementById(id).value);
+      if (v == null || !(v > 0)) return;
+      const info = pctInfo(pctOf(mt, d, v));
+      const tail = info ? (info.p >= 3 && info.p <= 97 ? info.band + ' (상위 약 ' + info.top + '%)' : info.band) : '계산 범위 밖';
+      bits.push(`${NMET[mt]} <b>${showVal(mt, v)}${MUNIT[mt]}</b> → ${tail}`);
+    });
+    const el = document.getElementById('growPctPreview');
+    if (bits.length) {
+      el.innerHTML = bits.join('<br>') + `<br><span style="opacity:.75">${ageText(d)} 기준</span>`;
+    } else {
+      el.textContent = '값을 넣으면 또래 백분위를 계산해 드려요.';
+    }
+  }
+
+  function openGrowSheet(key) {
+    growEditKey = key || null;
+    const data = key ? (readKey(key) || {}) : {};
+    document.getElementById('growSheetTitle').textContent = key ? '성장 기록 수정' : '성장 기록';
+    document.getElementById('growDate').value = data.date || todayStr();
+    document.getElementById('growH').value = numOf(data.height) == null ? '' : data.height;
+    document.getElementById('growW').value = numOf(data.weight) == null ? '' : data.weight;
+    document.getElementById('growC').value = numOf(data.head) == null ? '' : data.head;
+    document.getElementById('growMemo').value = data.memo || '';
+    document.getElementById('growDelete').hidden = !key;
+    document.getElementById('growDelete').dataset.armed = '0';
+    document.getElementById('growDelete').textContent = '이 기록 삭제';
+    updateGrowPreview();
+    openSheetNow(growSheetEl, growBackdropEl);
+  }
+  function closeGrowSheet() {
+    growEditKey = null;
+    closeSheetNow(growSheetEl, growBackdropEl);
+  }
+  ['growDate', 'growH', 'growW', 'growC'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateGrowPreview);
+    document.getElementById(id).addEventListener('change', updateGrowPreview);
+  });
+  document.getElementById('addGrowBtn').addEventListener('click', () => openGrowSheet(null));
+  document.getElementById('growClose').addEventListener('click', closeGrowSheet);
+  document.getElementById('growCancel').addEventListener('click', closeGrowSheet);
+  growBackdropEl.addEventListener('click', closeGrowSheet);
+  document.getElementById('growSave').addEventListener('click', () => {
+    const date = document.getElementById('growDate').value || todayStr();
+    const h = numOf(document.getElementById('growH').value);
+    const w = numOf(document.getElementById('growW').value);
+    const c = numOf(document.getElementById('growC').value);
+    const memo = document.getElementById('growMemo').value.trim();
+    if (h == null && w == null && c == null) { toast('키·몸무게·머리둘레 중 하나는 넣어 주세요'); return; }
+    const payload = { date: date, height: h, weight: w, head: c, memo: memo };
+    if (growEditKey) {
+      const prev = readKey(growEditKey) || {};
+      if (prev.src) payload.src = prev.src;
+      localStorage.setItem(growEditKey, JSON.stringify(payload));
+    } else {
+      localStorage.setItem('grow:' + stamp(), JSON.stringify(payload));
+    }
+    closeGrowSheet();
+    renderGrow();
+    toast('성장 기록을 저장했어요');
+  });
+  document.getElementById('growDelete').addEventListener('click', function () {
+    if (!growEditKey) return;
+    const key = growEditKey;
+    armConfirm(this, '이 기록 삭제', () => {
+      localStorage.removeItem(key);
+      closeGrowSheet();
+      renderGrow();
+      toast('성장 기록을 지웠어요');
+    });
+  });
+
+  function resetGrowConfirm() {
+    document.querySelectorAll('#gList .del-btn').forEach(b => {
+      b.dataset.confirm = '0';
+      b.classList.remove('confirming');
+      b.textContent = '삭제';
+    });
+  }
+  document.getElementById('gList').addEventListener('click', e => {
+    const del = e.target.closest('.del-btn');
+    if (del) {
+      if (del.dataset.confirm === '1') {
+        localStorage.removeItem(del.dataset.del);
+        clearTimeout(growConfirmTimer);
+        renderGrow();
+        toast('성장 기록을 지웠어요');
+        return;
+      }
+      resetGrowConfirm();
+      del.dataset.confirm = '1';
+      del.classList.add('confirming');
+      del.textContent = '정말 삭제? ✕';
+      clearTimeout(growConfirmTimer);
+      growConfirmTimer = setTimeout(resetGrowConfirm, 3000);
+      return;
+    }
+    const ed = e.target.closest('.edit-btn');
+    if (ed && ed.dataset.edit) { openGrowSheet(ed.dataset.edit); return; }
+    const row = e.target.closest('.grow-item');
+    if (row && row.dataset.key) openGrowSheet(row.dataset.key);
+  });
+
+  /* ================= 영유아 건강검진 ================= */
+  /* 검진 기간: f = 시작(생후 개월, 일), t = 끝(마지막 달의 말일 = 다음 달 같은 날 하루 전) */
+  const CHK_DEFS = [
+    { id: 'c1', n: '1차', name: '1차 영유아 건강검진', kind: '건강', label: '생후 14~35일', f: [0, 14], t: [0, 35] },
+    { id: 'c2', n: '2차', name: '2차 영유아 건강검진', kind: '건강', label: '생후 4~6개월', f: [4, 0], t: [7, -1] },
+    { id: 'c3', n: '3차', name: '3차 영유아 건강검진', kind: '건강', label: '생후 9~12개월', f: [9, 0], t: [13, -1] },
+    { id: 'c4', n: '4차', name: '4차 영유아 건강검진', kind: '건강', label: '생후 18~24개월', f: [18, 0], t: [25, -1] },
+    { id: 'c5', n: '5차', name: '5차 영유아 건강검진', kind: '건강', label: '생후 30~36개월', f: [30, 0], t: [37, -1] },
+    { id: 'c6', n: '6차', name: '6차 영유아 건강검진', kind: '건강', label: '생후 42~48개월', f: [42, 0], t: [49, -1] },
+    { id: 'c7', n: '7차', name: '7차 영유아 건강검진', kind: '건강', label: '생후 54~60개월', f: [54, 0], t: [61, -1] },
+    { id: 'c8', n: '8차', name: '8차 영유아 건강검진', kind: '건강', label: '생후 66~71개월', f: [66, 0], t: [72, -1] },
+    { id: 'o1', n: '구강 1차', name: '구강검진 1차', kind: '구강', label: '생후 18~29개월', f: [18, 0], t: [30, -1] },
+    { id: 'o2', n: '구강 2차', name: '구강검진 2차', kind: '구강', label: '생후 30~41개월', f: [30, 0], t: [42, -1] },
+    { id: 'o3', n: '구강 3차', name: '구강검진 3차', kind: '구강', label: '생후 42~53개월', f: [42, 0], t: [54, -1] },
+    { id: 'o4', n: '구강 4차', name: '구강검진 4차', kind: '구강', label: '생후 54~65개월', f: [54, 0], t: [66, -1] }
+  ];
+
+  const chkSheetEl = document.getElementById('chkSheet');
+  const chkBackdropEl = document.getElementById('chkBackdrop');
+  let chkEditingId = null;
+  let chkDoneFlag2 = false;
+  let chkSyncOn = true;
+
+  function chkRangeOf(def) {
+    return { from: birthPlus(def.f[0], def.f[1]), to: birthPlus(def.t[0], def.t[1]) };
+  }
+
+  function renderChk() {
+    const today = todayStr();
+    const map = {};
+    collect('chk:').forEach(v => { map[v._id] = v; });
+
+    const items = CHK_DEFS.map(def => {
+      const data = map[def.id] || {};
+      return { def: def, data: data, range: chkRangeOf(def), done: !!data.done };
+    });
+
+    const doneCnt = items.filter(x => x.done).length;
+    document.getElementById('chkDone').textContent = String(doneCnt);
+    document.getElementById('chkAll').textContent = String(items.length);
+    document.getElementById('chkProgBar').style.width = (items.length ? Math.round(doneCnt / items.length * 100) : 0) + '%';
+
+    const pending = items.filter(x => !x.done);
+    const inRange = pending.filter(x => x.range.from <= today && today <= x.range.to)
+      .sort((a, b) => a.range.to.localeCompare(b.range.to));
+    const upcoming = pending.filter(x => x.range.from > today)
+      .sort((a, b) => a.range.from.localeCompare(b.range.from));
+    const pick = inRange[0] || upcoming[0] || null;
+
+    const kEl = document.getElementById('chkHeroK');
+    const nEl = document.getElementById('chkHeroN');
+    const dEl = document.getElementById('chkHeroD');
+
+    if (pick) {
+      const dn = diffDays(today, pick.range.from);
+      const isNow = pick.range.from <= today;
+      kEl.textContent = isNow ? '지금 챙길 검진' : (dn <= 45 ? '곧 시작하는 검진' : '다음 검진');
+      nEl.textContent = pick.def.name;
+      const tail = isNow
+        ? `${pick.def.label} · ${dot(pick.range.from)} ~ ${dot(pick.range.to)} · ${dot(pick.range.to)}까지 받을 수 있어요`
+        : `${pick.def.label} · ${dot(pick.range.from)} ~ ${dot(pick.range.to)} · 시작까지 D-${dn}`;
+      dEl.innerHTML = `<b>${escapeHtml(tail)}</b>` +
+        (inRange.length > 1 ? `<br>지금 시기인 검진이 ${inRange.length}건이에요` : '');
+    } else if (pending.length) {
+      kEl.textContent = '기록을 채워 주세요';
+      nEl.textContent = `지난 검진 시기가 ${pending.length}건 있어요`;
+      dEl.textContent = '받은 검진은 탭해서 날짜와 병원을 남겨 주세요.';
+    } else {
+      kEl.textContent = '일정 완료';
+      nEl.textContent = '검진 일정을 모두 기록했어요';
+      dEl.textContent = '다음은 초등학교 입학 전 만 6세 이후 일정이에요.';
+    }
+
+    const listEl = document.getElementById('chkList');
+    let html = '';
+    [['건강', '국가 영유아 건강검진 1~8차'], ['구강', '영유아 구강검진 1~4차']].forEach(grp => {
+      const inG = items.filter(x => x.def.kind === grp[0]);
+      if (!inG.length) return;
+      html += `<div class="vgroup">${grp[1]}</div>`;
+      inG.forEach(x => {
+        let cls = '', pill = '';
+        if (x.done) {
+          cls = 'done'; pill = '<span class="vpill done">완료</span>';
+        } else if (today > x.range.to) {
+          pill = '<span class="vpill none">기간 지남</span>';
+        } else if (today >= x.range.from) {
+          cls = 'soon'; pill = '<span class="vpill soon">지금 시기</span>';
+        } else {
+          const dn = diffDays(today, x.range.from);
+          if (dn <= 45) { cls = 'soon'; pill = `<span class="vpill soon">D-${dn}</span>`; }
+          else pill = `<span class="vpill later">D-${dn}</span>`;
+        }
+
+        let line1, line2 = '';
+        if (x.done) {
+          const bits = [];
+          if (x.data.date) bits.push('검진일 ' + dot(x.data.date));
+          if (x.data.place) bits.push(x.data.place);
+          line1 = bits.length ? bits.join(' · ') : '완료로 표시됨';
+          const ms = [];
+          const hv = numOf(x.data.height), wv = numOf(x.data.weight), cv = numOf(x.data.head);
+          if (hv != null) ms.push(showVal('height', hv) + 'cm');
+          if (wv != null) ms.push(showVal('weight', wv) + 'kg');
+          if (cv != null) ms.push('머리 ' + showVal('head', cv) + 'cm');
+          if (ms.length) line2 = ms.join(' · ');
+        } else {
+          line1 = x.def.label;
+          line2 = `${dot(x.range.from)} ~ ${dot(x.range.to)}`;
+        }
+
+        html += `<button class="vitem ${cls} chk-item" data-cid="${x.def.id}">
+          <span class="vdot">✓</span>
+          <span class="vmain">
+            <span class="vname">${escapeHtml(x.def.name)}</span>
+            <span class="vmeta">${escapeHtml(line1)}</span>
+            ${line2 ? `<span class="vmeta">${escapeHtml(line2)}</span>` : ''}
+          </span>
+          ${pill}
+        </button>`;
+      });
+    });
+    listEl.innerHTML = html || '<div class="empty">검진 일정이 없어요.</div>';
+  }
+
+  function updateChkToggleUI() {
+    const t = document.getElementById('chkDoneToggle');
+    t.classList.toggle('on', chkDoneFlag2);
+    t.setAttribute('aria-checked', chkDoneFlag2 ? 'true' : 'false');
+    document.getElementById('chkToggleHint').textContent = chkDoneFlag2 ? '완료로 표시됨' : '받았다면 켜 주세요';
+  }
+
+  function openChkSheet(id) {
+    const def = CHK_DEFS.filter(d => d.id === id)[0];
+    if (!def) return;
+    const data = readKey('chk:' + id) || {};
+    const range = chkRangeOf(def);
+    chkEditingId = id;
+    chkDoneFlag2 = !!data.done;
+
+    document.getElementById('chkSheetTitle').textContent = def.name;
+    document.getElementById('chkSheetWhen').innerHTML =
+      `${escapeHtml(def.label)} · ${dot(range.from)} ~ ${dot(range.to)}<br><span style="opacity:.8">시작일 ${ageText(range.from)}</span>`;
+    updateChkToggleUI();
+    document.getElementById('chkDate').value = data.date || '';
+    document.getElementById('chkPlace').value = data.place || '';
+    document.getElementById('chkH').value = numOf(data.height) == null ? '' : data.height;
+    document.getElementById('chkW').value = numOf(data.weight) == null ? '' : data.weight;
+    document.getElementById('chkC').value = numOf(data.head) == null ? '' : data.head;
+    document.getElementById('chkMemo').value = data.memo || '';
+
+    chkSyncOn = true;
+    const gt = document.getElementById('chkGrowToggle');
+    gt.classList.add('on');
+    gt.setAttribute('aria-checked', 'true');
+
+    document.getElementById('chkReset').dataset.armed = '0';
+    document.getElementById('chkReset').textContent = '이 검진 기록 비우기';
+    openSheetNow(chkSheetEl, chkBackdropEl);
+  }
+  function closeChkSheet() {
+    chkEditingId = null;
+    closeSheetNow(chkSheetEl, chkBackdropEl);
+  }
+
+  document.getElementById('chkDoneToggle').addEventListener('click', () => {
+    chkDoneFlag2 = !chkDoneFlag2;
+    updateChkToggleUI();
+    const d = document.getElementById('chkDate');
+    if (chkDoneFlag2 && !d.value) d.value = todayStr();
+  });
+  document.getElementById('chkGrowToggle').addEventListener('click', function () {
+    chkSyncOn = !chkSyncOn;
+    this.classList.toggle('on', chkSyncOn);
+    this.setAttribute('aria-checked', chkSyncOn ? 'true' : 'false');
+  });
+  document.getElementById('chkClose').addEventListener('click', closeChkSheet);
+  document.getElementById('chkCancel').addEventListener('click', closeChkSheet);
+  chkBackdropEl.addEventListener('click', closeChkSheet);
+
+  document.getElementById('chkSave').addEventListener('click', () => {
+    if (!chkEditingId) return;
+    const id = chkEditingId;
+    const def = CHK_DEFS.filter(d => d.id === id)[0];
+    const payload = {
+      done: chkDoneFlag2,
+      date: document.getElementById('chkDate').value || '',
+      place: document.getElementById('chkPlace').value.trim(),
+      memo: document.getElementById('chkMemo').value.trim(),
+      height: numOf(document.getElementById('chkH').value),
+      weight: numOf(document.getElementById('chkW').value),
+      head: numOf(document.getElementById('chkC').value)
+    };
+    const hasNum = payload.height != null || payload.weight != null || payload.head != null;
+    const empty = !payload.done && !payload.date && !payload.place && !payload.memo && !hasNum;
+    if (empty) localStorage.removeItem('chk:' + id);
+    else localStorage.setItem('chk:' + id, JSON.stringify(payload));
+
+    /* 성장 기록에도 함께 남기기 */
+    let synced = false;
+    if (chkSyncOn && hasNum && payload.date) {
+      const src = 'chk:' + id;
+      const list = getGrowth();
+      const mine = list.filter(g => g.src === src)[0];
+      const sameDate = list.filter(g => g.date === payload.date && g.src !== src)[0];
+      const gp = {
+        date: payload.date,
+        height: payload.height,
+        weight: payload.weight,
+        head: payload.head,
+        memo: `${def.name}${payload.place ? ' · ' + payload.place : ''}`,
+        src: src
+      };
+      if (mine) { localStorage.setItem(mine._key, JSON.stringify(gp)); synced = true; }
+      else if (sameDate) {
+        /* 같은 날 직접 남긴 기록이 있으면 비어 있는 값만 채워요 (덮어쓰지 않음) */
+        const merged = Object.assign({}, sameDate);
+        delete merged._key;
+        delete merged._id;
+        ['height', 'weight', 'head'].forEach(mt => {
+          if (numOf(merged[mt]) == null && gp[mt] != null) merged[mt] = gp[mt];
+        });
+        localStorage.setItem(sameDate._key, JSON.stringify(merged));
+        synced = true;
+      }
+      else { localStorage.setItem('grow:' + stamp(), JSON.stringify(gp)); synced = true; }
+    }
+
+    closeChkSheet();
+    renderChk();
+    if (synced) renderGrow();
+    toast(synced ? '검진 기록과 성장 기록을 저장했어요' : '검진 기록을 저장했어요');
+  });
+
+  document.getElementById('chkReset').addEventListener('click', function () {
+    if (!chkEditingId) return;
+    const id = chkEditingId;
+    armConfirm(this, '이 검진 기록 비우기', () => {
+      localStorage.removeItem('chk:' + id);
+      closeChkSheet();
+      renderChk();
+      toast('검진 기록을 비웠어요');
+    });
+  });
+
+  document.getElementById('chkList').addEventListener('click', e => {
+    const b = e.target.closest('.vitem');
+    if (b && b.dataset.cid) openChkSheet(b.dataset.cid);
+  });
+
+  /* ================= 첫 순간 · 발달 기록 ================= */
+  const MILE_DEFS = [
+    { id: 'smile', name: '첫 웃음', win: '1~2개월' },
+    { id: 'babble', name: '첫 옹알이', win: '2~4개월' },
+    { id: 'neck', name: '목 가누기', win: '2~4개월' },
+    { id: 'roll', name: '뒤집기', win: '4~6개월' },
+    { id: 'tooth', name: '첫 이 (첫니)', win: '4~7개월' },
+    { id: 'scoot', name: '배밀이', win: '5~7개월' },
+    { id: 'sit', name: '혼자 앉기', win: '6~8개월' },
+    { id: 'crawl', name: '기기 (네발기기)', win: '7~10개월' },
+    { id: 'clap', name: '짝짜꿍·도리도리', win: '8~11개월' },
+    { id: 'wave', name: '손 흔들어 인사', win: '9~12개월' },
+    { id: 'stand', name: '잡고 서기', win: '9~12개월' },
+    { id: 'pinch', name: '엄지·검지로 집기', win: '9~12개월' },
+    { id: 'walk', name: '첫 걸음마', win: '11~15개월' },
+    { id: 'word', name: '첫 단어', win: '12~18개월' },
+    { id: 'spoon', name: '숟가락질 시작', win: '12~18개월' },
+    { id: 'cup', name: '컵으로 물 마시기', win: '12~18개월' }
+  ];
+
+  const mileSheetEl = document.getElementById('mileSheet');
+  const mileBackdropEl = document.getElementById('mileBackdrop');
+  let mileEditingId = null;
+  let mileNewPreset = null;
+  let mileConfirmTimer = null;
+
+  function getMiles() {
+    const map = {};
+    collect('mile:').forEach(v => { map[v._id] = v; });
+    return map;
+  }
+
+  function renderMile() {
+    const map = getMiles();
+    const recs = Object.keys(map).map(id => {
+      const def = MILE_DEFS.filter(d => d.id === id)[0];
+      const v = map[id];
+      return {
+        id: id,
+        name: v.name || (def ? def.name : '첫 순간'),
+        date: v.date || '',
+        memo: v.memo || '',
+        win: def ? def.win : ''
+      };
+    }).filter(r => r.date).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+
+    const donePresets = MILE_DEFS.filter(d => map[d.id] && map[d.id].date).length;
+    const last = recs[recs.length - 1];
+    const hero = document.getElementById('mileHero');
+    hero.innerHTML = '<div class="k">✨ 첫 순간</div>' +
+      `<div class="n">${recs.length ? '기록 ' + recs.length + '개' : '아직 기록이 없어요'}</div>` +
+      '<div class="d">' + (last
+        ? `가장 최근 · ${escapeHtml(last.name)} <b>${dot(last.date)}</b> · <span class="nw">${ageText(last.date)}</span>`
+        : '아이의 첫 순간을 하나씩 남겨 보세요.') + '</div>' +
+      '<div class="vc-prog"><span class="bar"><i style="width:' +
+      (MILE_DEFS.length ? Math.round(donePresets / MILE_DEFS.length * 100) : 0) +
+      '%;"></i></span><span>기본 발달 <b>' + donePresets + '</b> / ' + MILE_DEFS.length + ' 기록</span></div>';
+
+    document.getElementById('mileProg').textContent = `${recs.length}개`;
+
+    const list = document.getElementById('mileList');
+    if (!recs.length) {
+      list.innerHTML = '<div class="empty">아직 기록한 첫 순간이 없어요.<br>아래에서 아이가 해낸 순간을 눌러 날짜를 남겨 보세요.</div>';
+    } else {
+      list.innerHTML = recs.slice().reverse().map(r => {
+        const p = r.date.split('-');
+        const info = ageInfo(r.date);
+        return `<div class="mile-item" data-id="${escapeHtml(r.id)}">
+          <div class="mile-badge">${Number(p[1])}.${Number(p[2])}<small>${info ? 'D+' + info.dPlus : '—'}</small></div>
+          <div class="mile-body">
+            <div class="mile-name">${escapeHtml(r.name)}</div>
+            <div class="mile-meta">${mileMeta(r)}</div>
+            ${r.memo ? `<div class="mile-memo">${escapeHtml(r.memo)}</div>` : ''}
+          </div>
+          <div class="grow-acts">
+            <button class="edit-btn" data-medit="${escapeHtml(r.id)}" aria-label="첫 순간 수정">수정</button>
+            <button class="del-btn" data-mdel="${escapeHtml(r.id)}" data-confirm="0" aria-label="첫 순간 삭제">삭제</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    const todo = document.getElementById('mileTodo');
+    const rest = MILE_DEFS.filter(d => !(map[d.id] && map[d.id].date));
+    todo.innerHTML = rest.length
+      ? rest.map(d => `<button class="mtodo" data-add="${d.id}">${escapeHtml(d.name)}<span class="win">${d.win}</span></button>`).join('')
+      : '<div class="empty" style="border:none;box-shadow:none;padding:16px 8px;">기본 발달 순간을 모두 기록했어요 🎉</div>';
+  }
+
+  function mileMeta(r) {
+    const info = ageInfo(r.date);
+    const parts = [dot(r.date)];
+    if (info) {
+      const a = birthPlus(info.months, 0);
+      const dd = (a && a <= r.date) ? diffDays(a, r.date) : 0;
+      parts.push('D+' + info.dPlus);
+      parts.push('만 ' + info.months + '개월' + (dd > 0 ? ' ' + dd + '일' : ''));
+    }
+    if (r.win) parts.push('보통 ' + r.win);
+    return parts.map(t => `<span class="nw">${t}</span>`).join(' · ');
+  }
+
+  function updateMileAge() {
+    const d = document.getElementById('mileDate').value;
+    const el = document.getElementById('mileAge');
+    if (!d) { el.textContent = '날짜를 고르면 생후 일수를 알려 드려요.'; return; }
+    const info = ageInfo(d);
+    if (!info) { el.innerHTML = `태어난 날(${BIRTH.y}.${pad(BIRTH.m)}.${pad(BIRTH.d)}) 이후로 골라 주세요.`; return; }
+    el.innerHTML = `<b>${ageText(d)}</b> · ${info.months + 1}개월차`;
+  }
+
+  function openMileSheet(id, presetId) {
+    mileEditingId = id || null;
+    mileNewPreset = presetId || null;
+    const existing = id ? (readKey('mile:' + id) || {}) : {};
+    const def = MILE_DEFS.filter(d => d.id === (id || presetId))[0];
+
+    document.getElementById('mileSheetTitle').textContent =
+      id ? '첫 순간 수정' : (def ? def.name + ' 기록' : '나만의 첫 순간');
+    document.getElementById('mileSheetSub').textContent =
+      def ? `보통 ${def.win}에 하는 순간이에요. 달성한 날을 넣으면 D+를 계산해 드려요.`
+          : '달성한 날을 넣으면 D+를 계산해 드려요.';
+    document.getElementById('mileName').value = existing.name || (def ? def.name : '');
+    document.getElementById('mileDate').value = existing.date || todayStr();
+    document.getElementById('mileMemo').value = existing.memo || '';
+    const del = document.getElementById('mileDelete');
+    del.hidden = !id;
+    del.dataset.armed = '0';
+    del.textContent = '이 기록 삭제';
+    updateMileAge();
+    openSheetNow(mileSheetEl, mileBackdropEl);
+  }
+  function closeMileSheet() {
+    mileEditingId = null;
+    mileNewPreset = null;
+    closeSheetNow(mileSheetEl, mileBackdropEl);
+  }
+
+  document.getElementById('addMileBtn').addEventListener('click', () => openMileSheet(null, null));
+  document.getElementById('mileClose').addEventListener('click', closeMileSheet);
+  document.getElementById('mileCancel').addEventListener('click', closeMileSheet);
+  mileBackdropEl.addEventListener('click', closeMileSheet);
+  document.getElementById('mileDate').addEventListener('change', updateMileAge);
+  document.getElementById('mileDate').addEventListener('input', updateMileAge);
+
+  document.getElementById('mileSave').addEventListener('click', () => {
+    const name = document.getElementById('mileName').value.trim();
+    const date = document.getElementById('mileDate').value;
+    const memo = document.getElementById('mileMemo').value.trim();
+    if (!name) { toast('첫 순간 이름을 적어 주세요'); return; }
+    if (!date) { toast('달성한 날을 골라 주세요'); return; }
+    if (!ageInfo(date)) { toast('태어난 날 이후 날짜로 골라 주세요'); return; }
+    const key = 'mile:' + (mileEditingId || mileNewPreset || ('custom_' + stamp()));
+    localStorage.setItem(key, JSON.stringify({ name: name, date: date, memo: memo }));
+    closeMileSheet();
+    renderMile();
+    toast('첫 순간을 남겼어요 🎉');
+  });
+
+  document.getElementById('mileDelete').addEventListener('click', function () {
+    if (!mileEditingId) return;
+    const key = 'mile:' + mileEditingId;
+    armConfirm(this, '이 기록 삭제', () => {
+      localStorage.removeItem(key);
+      closeMileSheet();
+      renderMile();
+      toast('기록을 지웠어요');
+    });
+  });
+
+  document.getElementById('mileTodo').addEventListener('click', e => {
+    const b = e.target.closest('.mtodo');
+    if (b && b.dataset.add) openMileSheet(null, b.dataset.add);
+  });
+
+  function resetMileConfirm() {
+    document.querySelectorAll('#mileList .del-btn').forEach(b => {
+      b.dataset.confirm = '0';
+      b.classList.remove('confirming');
+      b.textContent = '삭제';
+    });
+  }
+  document.getElementById('mileList').addEventListener('click', e => {
+    const del = e.target.closest('.del-btn');
+    if (del) {
+      const id = del.dataset.mdel;
+      if (del.dataset.confirm === '1') {
+        localStorage.removeItem('mile:' + id);
+        clearTimeout(mileConfirmTimer);
+        renderMile();
+        toast('기록을 지웠어요');
+        return;
+      }
+      resetMileConfirm();
+      del.dataset.confirm = '1';
+      del.classList.add('confirming');
+      del.textContent = '정말 삭제? ✕';
+      clearTimeout(mileConfirmTimer);
+      mileConfirmTimer = setTimeout(resetMileConfirm, 3000);
+      return;
+    }
+    const ed = e.target.closest('.edit-btn');
+    if (ed && ed.dataset.medit) { openMileSheet(ed.dataset.medit, null); return; }
+    const row = e.target.closest('.mile-item');
+    if (row && row.dataset.id) openMileSheet(row.dataset.id, null);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (growSheetEl.classList.contains('open')) closeGrowSheet();
+    if (chkSheetEl.classList.contains('open')) closeChkSheet();
+    if (mileSheetEl.classList.contains('open')) closeMileSheet();
+    if (setSheetEl.classList.contains('open')) closeSetSheet();
+  });
+
+  /* ================= 아이 정보 시트 ================= */
+  const setSheetEl = document.getElementById('setSheet');
+  const setBackdropEl = document.getElementById('setBackdrop');
+  let setFirstRun = false;
+
+  function updateSetPreview() {
+    const el = document.getElementById('setPreview');
+    const birth = document.getElementById('setBirth').value;
+    if (!birth) { el.textContent = '날짜를 고르면 오늘 기준 D+와 개월 수를 알려 드려요.'; return; }
+    const info = ageFor(birth, todayStr());
+    if (!info) {
+      el.innerHTML = `아직 태어나기 전 날짜예요. 그날부터 <b>D+1</b>로 세기 시작해요.`;
+      return;
+    }
+    el.innerHTML = `오늘 <b>D+${info.dPlus}</b> · <b>만 ${info.months}개월</b> (${info.months + 1}개월차)`;
+  }
+
+  function openSetSheet(firstRun) {
+    setFirstRun = !!firstRun;
+    document.getElementById('setSheetTitle').textContent = firstRun ? '먼저 아이 정보를 알려 주세요' : '아이 정보';
+    document.getElementById('setSheetSub').innerHTML = firstRun
+      ? '이름과 태어난 날을 넣으면 생후 일수(D+)와 개월 수, 접종·검진 일정을 맞춰 드려요.<br>나중에 언제든지 바꿀 수 있어요.'
+      : '이름이나 태어난 날을 바꾸면 D+·개월 수와 접종·검진 일정이 다시 계산돼요.';
+    document.getElementById('setName').value = BABY.name;
+    document.getElementById('setBirth').value = BABY.birth;
+    document.getElementById('setSave').textContent = firstRun ? '시작하기' : '저장하기';
+    document.getElementById('setCancel').textContent = firstRun ? '나중에' : '닫기';
+    updateSetPreview();
+    openSheetNow(setSheetEl, setBackdropEl);
+  }
+
+  function closeSetSheet() {
+    closeSheetNow(setSheetEl, setBackdropEl);
+    setFirstRun = false;
+  }
+
+  function rerenderAll() {
+    renderBirthMarks();
+    renderHeadSub();
+    render();
+    if (currentTab === 'month') renderMonth();
+    if (currentTab === 'vac') renderVac();
+    if (currentTab === 'grow') { if (gSub === 'grow') renderGrow(); else renderChk(); }
+    if (currentTab === 'mile') renderMile();
+  }
+
+  document.getElementById('gearBtn').addEventListener('click', () => openSetSheet(false));
+  document.getElementById('setClose').addEventListener('click', closeSetSheet);
+  document.getElementById('setCancel').addEventListener('click', closeSetSheet);
+  setBackdropEl.addEventListener('click', closeSetSheet);
+  ['setBirth', 'setName'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateSetPreview);
+    document.getElementById(id).addEventListener('change', updateSetPreview);
+  });
+
+  document.getElementById('setSave').addEventListener('click', () => {
+    const name = document.getElementById('setName').value.trim().slice(0, 20) || DEFAULT_NAME;
+    const birth = document.getElementById('setBirth').value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(birth)) { toast('태어난 날을 골라 주세요'); return; }
+    const wasFirst = setFirstRun;
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ name: name, birth: birth })); }
+    catch (e) { toast('이 브라우저에 저장하지 못했어요'); return; }
+    applyBaby({ name: name, birth: birth });
+    closeSetSheet();
+    rerenderAll();
+    toast(wasFirst ? `${BABY.name}, 반가워요! 🐣` : '아이 정보를 저장했어요');
+  });
+
+  /* 초기 서브 탭 복원 (모든 선언이 끝난 뒤 실행) */
+  try { if (sessionStorage.getItem('baby:gsub') === 'chk') gSub = 'chk'; } catch (e) {}
+  setGSub(gSub);
+
+
+  /* ================= 공통 ================= */
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  window.addEventListener('storage', () => {
+    render();
+    if (currentTab === 'month') renderMonth();
+    if (currentTab === 'vac') renderVac();
+    if (currentTab === 'grow') { if (gSub === 'grow') renderGrow(); else renderChk(); }
+    if (currentTab === 'mile') renderMile();
+  });
+
+  renderBirthMarks();
+  renderHeadSub();
+  render();
+  setTab(currentTab, false);
+
+  // 처음 방문했으면 아이 정보(이름·생일)를 먼저 물어봅니다.
+  if (!SAVED_PROFILE) setTimeout(() => openSetSheet(true), 350);
+
+  // 홈 화면에 추가했을 때 오프라인에서도 열리도록 서비스 워커를 등록합니다.
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
