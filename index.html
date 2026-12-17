@@ -1488,7 +1488,14 @@
   <header class="app-head">
     <div class="head-row">
       <h1 class="app-title"><span class="egg" aria-hidden="true">🐣</span><span>육아 기록장</span></h1>
-      <button class="gear-btn" id="gearBtn" type="button" aria-label="아이 이름과 생일 설정">⚙️</button>
+      <button class="gear-btn" id="gearBtn" type="button" aria-label="아이 이름과 생일 설정">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M12 3.4v2.3M12 18.3v2.3M3.4 12h2.3M18.3 12h2.3M5.9 5.9l1.6 1.6M16.5 16.5l1.6 1.6M18.1 5.9l-1.6 1.6M7.5 16.5l-1.6 1.6"/>
+          </g>
+        </svg>
+      </button>
     </div>
     <p class="app-sub" id="headSub"></p>
   </header>
@@ -4194,7 +4201,8 @@
   if (!SAVED_PROFILE) setTimeout(() => openSetSheet(true), 350);
 
   // 홈 화면에 추가했을 때 오프라인에서도 열리도록 서비스 워커를 등록합니다.
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const swSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if ('serviceWorker' in navigator && swSecure) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     });
