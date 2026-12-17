@@ -4704,6 +4704,9 @@
 
   function parseVoiceNow() {
     const text = voiceTextEl.value;
+    document.querySelectorAll('#voiceExamples .chip').forEach(c => {
+      c.classList.toggle('selected', c.dataset.ex === text);
+    });
     if (!text.trim()) {
       vParsed = null;
       vState = { time: nowTimeStr(), type: null, amount: '', note: '' };
