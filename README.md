@@ -62,4 +62,4 @@ python3 -m http.server 8080   # http://localhost:8080
 ```
 
 `index.html` 한 파일에 화면·스타일·스크립트가 모두 들어 있습니다. 고친 뒤 `main` 브랜치에 push하면
-GitHub Pages가 1분 안에 새 버전을 배포합니다. 캐시는 서비스 워커가 갱신합니다(버전을 올리려면 `sw.js`의 `CACHE` 이름을 바꾸세요 — 현재 `baby-log-v4`).
+GitHub Pages가 1분 안에 새 버전을 배포합니다. 캐시는 서비스 워커가 갱신합니다(버전을 올리려면 `sw.js`의 `CACHE` 이름을 바꾸세요 — 현재 `baby-log-v5`).

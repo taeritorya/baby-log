@@ -101,7 +101,8 @@
   .wrap {
     max-width: 720px;
     margin: 0 auto;
-    padding: 14px 16px calc(28px + env(safe-area-inset-bottom));
+    /* 맨 아래 요소가 오른쪽 아래 플로팅 '말로 기록' 버튼(높이 56 + 아래 여백 18)에 가리지 않도록 넉넉히 둡니다. */
+    padding: 14px 16px calc(100px + env(safe-area-inset-bottom));
     min-width: 0;
   }
 
@@ -1536,44 +1537,48 @@
   }
   .acct-btn.on .acct-dot { display: block; }
 
-  /* ---------- 말로 기록 (체험) ---------- */
-  .voice-bar {
-    width: 100%;
-    display: flex;
+  /* ---------- 말로 기록 플로팅 버튼 (FAB) ---------- */
+  .voice-fab {
+    position: fixed;
+    right: 18px;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    z-index: 30;
+    display: inline-flex;
     align-items: center;
-    gap: 11px;
-    text-align: left;
-    font-family: inherit;
-    color: var(--text);
-    background: linear-gradient(120deg, var(--meal-bg) 0%, var(--card) 76%);
-    border: 1px solid var(--age-border);
-    border-radius: 16px;
-    padding: 11px 13px;
-    margin: 0 0 14px;
-    cursor: pointer;
-    box-shadow: var(--shadow);
-    transition: transform 0.08s ease;
-  }
-  .voice-bar:active { transform: scale(0.99); }
-  .voice-bar .vb-ico { flex: none; font-size: 21px; line-height: 1; }
-  .voice-bar .vb-txt { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
-  .voice-bar .vb-t1 { font-size: 14px; font-weight: 800; letter-spacing: -0.2px; }
-  .voice-bar .vb-t2 {
-    font-size: 11.5px;
-    color: var(--muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .voice-bar .vb-pill {
-    flex: none;
-    font-size: 10.5px;
-    font-weight: 700;
-    color: var(--accent-ink);
-    background: var(--card);
-    border: 1px solid var(--age-border);
+    justify-content: center;
+    gap: 8px;
+    height: 56px;
+    padding: 0 20px 0 16px;
+    border: none;
     border-radius: 999px;
-    padding: 3px 8px;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    box-shadow: 0 6px 20px rgba(224, 122, 95, 0.36), 0 2px 6px rgba(43, 37, 32, 0.14);
+    transition: transform 0.12s ease, opacity 0.18s ease, visibility 0.18s ease;
+  }
+  .voice-fab:active { transform: scale(0.95); }
+  .voice-fab:focus-visible { outline: 3px solid var(--age-border); outline-offset: 3px; }
+  .voice-fab svg { flex: none; width: 22px; height: 22px; display: block; }
+  .voice-fab .vf-lbl { display: block; line-height: 1; }
+  /* 시트·사진 크게 보기 모달이 열리면 플로팅 버튼은 뒤로 숨겨 겹치지 않게 합니다. */
+  body.sheet-open .voice-fab,
+  body.photo-viewer-open .voice-fab {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(10px) scale(0.96);
   }
 
   .mic-wrap { display: flex; flex-direction: column; align-items: center; gap: 7px; margin: 0 0 12px; }
@@ -2036,15 +2041,6 @@
       </div>
     </section>
 
-    <button class="voice-bar" id="voiceBarBtn" type="button">
-      <span class="vb-ico" aria-hidden="true">🎙️</span>
-      <span class="vb-txt">
-        <span class="vb-t1">말로 기록하기 (테스트)</span>
-        <span class="vb-t2">말 한마디면 시간·종류·양을 담아요</span>
-      </span>
-      <span class="vb-pill">체험</span>
-    </button>
-
     <p class="quick-title">빠른 기록</p>
     <section class="quick-grid">
       <button class="qbtn" data-type="meal"><span class="ico">🥣</span><span class="lbl">이유식</span></button>
@@ -2252,6 +2248,16 @@
     <p class="vac-src">달성한 날을 넣으면 생후 D+와 개월 수를 자동으로 계산해요. 아이마다 속도가 다르니 시기는 참고로만 봐 주세요. 걱정되는 점이 있으면 소아과에서 상담해 주세요.</p>
   </section>
 </div>
+
+<!-- 말로 기록 플로팅 버튼 (어느 탭에서나 오른쪽 아래에 고정) -->
+<button class="voice-fab" id="voiceFab" type="button" aria-label="말로 기록하기">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="2.6" width="6" height="11" rx="3" fill="currentColor" stroke="none"/>
+    <path d="M5.4 11.2a6.6 6.6 0 0 0 13.2 0"/>
+    <path d="M12 17.8v3.2M8.8 21h6.4"/>
+  </svg>
+  <span class="vf-lbl">말로 기록</span>
+</button>
 
 <!-- 하루 기록 수정 시트 -->
 <div class="sheet-backdrop" id="editBackdrop"></div>
@@ -4708,9 +4714,11 @@
     document.getElementById('photoViewerDelete').hidden = !target;
     photoViewerTarget = target || null;
     photoViewerEl.hidden = false;
+    document.body.classList.add('photo-viewer-open');
   }
   function closePhotoViewer() {
     photoViewerEl.hidden = true;
+    document.body.classList.remove('photo-viewer-open');
     photoViewerTarget = null;
     document.getElementById('photoViewerImg').removeAttribute('src');
     document.getElementById('photoViewerCap').textContent = '';
@@ -5714,7 +5722,7 @@
     closeSheetNow(voiceSheetEl, voiceBackdropEl);
   }
 
-  document.getElementById('voiceBarBtn').addEventListener('click', openVoiceSheet);
+  document.getElementById('voiceFab').addEventListener('click', openVoiceSheet);
   document.getElementById('voiceClose').addEventListener('click', closeVoiceSheet);
   document.getElementById('voiceCancel').addEventListener('click', closeVoiceSheet);
   voiceBackdropEl.addEventListener('click', closeVoiceSheet);
