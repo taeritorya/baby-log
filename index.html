@@ -12,10 +12,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="육아 기록장">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest" id="manifestLink">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<!-- 웹폰트: 피클 미니앱과 같은 Pretendard(본문) · Jua(제목/숫자) · JetBrains Mono(숫자) -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
   :root {
     --bg: #FAF7F2;
@@ -82,6 +88,8 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
+  /* 폼 요소·버튼이 브라우저 기본 글꼴로 떨어지지 않게 본문 글꼴을 그대로 물려받습니다. */
+  button, input, select, textarea { font-family: inherit; }
   html, body {
     margin: 0;
     padding: 0;
@@ -101,14 +109,21 @@
   .app-head { margin-bottom: 10px; }
   .head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .app-title {
+    font-family: Jua, Pretendard, sans-serif;
     font-size: 24px;
-    font-weight: 800;
+    font-weight: 400;
     margin: 0;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.3px;
     line-height: 1.25;
     display: flex;
     align-items: center;
     gap: 7px;
+    min-width: 0;
+  }
+  .app-title #appTitleText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .app-title .egg { font-size: 19px; }
   .gear-btn {
@@ -1635,6 +1650,232 @@
     word-break: keep-all;
   }
 
+  /* 한 문장에 여러 기록이 읽혔을 때의 항목 카드 */
+  .vmulti { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 0; }
+  .vrec {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 8px 9px 9px;
+  }
+  .vrec.miss { border-color: var(--age-border); background: linear-gradient(175deg, var(--meal-bg) 0%, var(--card) 70%); }
+  .vrec-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .vrec-no {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--card-soft);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .vrec-time {
+    flex: none !important;
+    width: 112px !important;
+    padding: 5px 6px !important;
+    font-size: 12px !important;
+    font-variant-numeric: tabular-nums;
+  }
+  .vrec-badge {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--card-soft);
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vrec-badge.meal { background: var(--meal-bg); color: var(--accent-ink); }
+  .vrec-badge.milk { background: var(--milk-bg); color: var(--milk); }
+  .vrec-badge.snack { background: var(--snack-bg); color: var(--snack-ink); }
+  .vrec-badge.diaper { background: var(--diaper-bg); color: var(--diaper-ink); }
+  .vrec-del {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+  }
+  .vrec-del:active { background: var(--card-soft); }
+  .vrec-body { display: flex; flex-direction: column; gap: 5px; margin-top: 7px; }
+  .vrec-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .vrec-k { flex: none; width: 26px; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .vrec-row input, .vrec-row select {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 7px 9px;
+    font-size: 12.5px;
+    font-family: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .vrec-row select {
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 14px) 54%, calc(100% - 9px) 54%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 26px;
+  }
+
+  /* ---------- 사진 첨부 (첫 순간 · 기저귀 기록) ---------- */
+  .photo-input {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 11px;
+    padding: 7px 9px;
+    cursor: pointer;
+  }
+  .photo-input::file-selector-button {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--card-soft);
+    border: none;
+    border-radius: 8px;
+    padding: 5px 9px;
+    margin-right: 8px;
+    cursor: pointer;
+  }
+  .photo-prev {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 8px;
+  }
+  .photo-prev img {
+    width: 86px;
+    height: 86px;
+    object-fit: cover;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    display: block;
+  }
+  .photo-remove {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 6px 11px;
+    cursor: pointer;
+  }
+  .photo-remove:active { background: var(--card-soft); }
+  .photo-thumb {
+    display: block;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    overflow: hidden;
+    line-height: 0;
+    cursor: pointer;
+    flex: none;
+  }
+  .photo-thumb img { display: block; width: 48px; height: 48px; object-fit: cover; }
+  .photo-thumb.entry-thumb { margin-top: 6px; }
+  .photo-thumb.mile-thumb { margin-top: 7px; }
+  .photo-thumb.mile-thumb img { width: 64px; height: 64px; border-radius: 9px; }
+  .photo-thumb:active { opacity: 0.8; }
+
+  /* ---------- 사진 크게 보기 모달 ---------- */
+  .photo-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .pv-backdrop {
+    position: absolute;
+    inset: 0;
+    border: none;
+    padding: 0;
+    margin: 0;
+    background: rgba(18, 14, 11, 0.74);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pv-panel {
+    position: relative;
+    z-index: 1;
+    width: min(520px, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--card);
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .pv-panel img {
+    display: block;
+    width: 100%;
+    max-height: 64vh;
+    object-fit: contain;
+    border-radius: 12px;
+    background: var(--bg);
+  }
+  .pv-cap {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    word-break: keep-all;
+  }
+  .pv-actions { display: flex; gap: 8px; }
+  .pv-actions .cancel-btn { flex: 1; }
+  .pv-del {
+    flex: 1;
+    border: 1px solid rgba(192, 69, 58, 0.35);
+    background: var(--meal-bg);
+    color: #C0453A;
+    border-radius: 12px;
+    padding: 11px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pv-del:active { filter: brightness(0.95); }
+
   /* ---------- 로그인 · 가족 공유 (체험) ---------- */
   .auth-row {
     display: flex;
@@ -1706,7 +1947,7 @@
 <div class="wrap">
   <header class="app-head">
     <div class="head-row">
-      <h1 class="app-title"><span class="egg" aria-hidden="true">🐣</span><span>육아 기록장</span></h1>
+      <h1 class="app-title"><span class="egg" aria-hidden="true">🐣</span><span id="appTitleText">육아 기록장</span></h1>
       <div class="head-actions">
         <button class="acct-btn" id="accountBtn" type="button" aria-label="로그인 · 가족 공유 체험">
           <span id="acctFace" aria-hidden="true">
@@ -1824,6 +2065,15 @@
           <input type="text" id="compAmount" placeholder="양 (예: 150ml)">
         </div>
         <input type="text" id="compNote" placeholder="메모 (예: 소고기 청경채죽, 잘 먹음)" style="margin-bottom:10px;">
+        <div id="compPhotoWrap" hidden>
+          <span class="sheet-label">사진 첨부 (선택)</span>
+          <input type="file" id="compPhotoInput" class="photo-input" accept="image/*" aria-label="기저귀 기록 사진 고르기">
+          <div class="photo-prev" id="compPhotoPrev" hidden>
+            <img id="compPhotoImg" alt="첨부한 사진 미리보기">
+            <button class="photo-remove" type="button" id="compPhotoRemove">사진 빼기</button>
+          </div>
+        </div>
+        <div style="height:10px;"></div>
         <button class="save-btn" id="saveBtn">기록 저장하기</button>
       </div>
     </section>
@@ -2019,7 +2269,16 @@
     <input type="text" id="editAmount" placeholder="양 (예: 150ml)" aria-label="양">
   </div>
   <div class="chips" id="editAmountChips"></div>
-  <input type="text" id="editNote" placeholder="메모" style="margin-bottom:12px;" aria-label="메모">
+  <input type="text" id="editNote" placeholder="메모" style="margin-bottom:10px;" aria-label="메모">
+  <div id="editPhotoWrap" hidden>
+    <span class="sheet-label">사진 첨부 (선택)</span>
+    <input type="file" id="editPhotoInput" class="photo-input" accept="image/*" aria-label="기록 사진 고르기">
+    <div class="photo-prev" id="editPhotoPrev" hidden>
+      <img id="editPhotoImg" alt="첨부한 사진 미리보기">
+      <button class="photo-remove" type="button" id="editPhotoRemove">사진 빼기</button>
+    </div>
+  </div>
+  <div style="height:10px;"></div>
   <div class="sheet-actions">
     <button class="cancel-btn" id="editCancel">취소</button>
     <button class="save-btn" id="editSave">수정 저장하기</button>
@@ -2173,7 +2432,15 @@
   <p class="row-hint" id="mileAge">날짜를 고르면 생후 일수를 알려 드려요.</p>
 
   <span class="sheet-label">한 줄 메모</span>
-  <input type="text" id="mileMemo" placeholder="예: 거실 소파를 잡고 네 걸음" style="margin-bottom:12px;">
+  <input type="text" id="mileMemo" placeholder="예: 거실 소파를 잡고 네 걸음" style="margin-bottom:10px;">
+
+  <span class="sheet-label">사진 첨부 (선택)</span>
+  <input type="file" id="milePhotoInput" class="photo-input" accept="image/*" aria-label="첫 순간 사진 고르기" style="margin-bottom:8px;">
+  <div class="photo-prev" id="milePhotoPrev" hidden>
+    <img id="milePhotoImg" alt="첨부한 사진 미리보기">
+    <button class="photo-remove" type="button" id="milePhotoRemove">사진 빼기</button>
+  </div>
+  <div style="height:10px;"></div>
 
   <div class="sheet-actions">
     <button class="cancel-btn" id="mileCancel">취소</button>
@@ -2206,6 +2473,9 @@
     <button class="close-btn" id="setClose" aria-label="닫기">✕</button>
   </div>
   <p class="sheet-sub" id="setSheetSub">이름과 태어난 날을 넣으면 생후 일수(D+)와 개월 수를 계산해 드려요.</p>
+
+  <span class="sheet-label">앱 이름 (헤더 · 브라우저 탭)</span>
+  <input type="text" id="setAppTitle" maxlength="24" placeholder="예: 육아 기록장" style="margin-bottom:10px;">
 
   <span class="sheet-label">아이 이름</span>
   <input type="text" id="setName" maxlength="20" placeholder="예: 우리 아기" style="margin-bottom:10px;">
@@ -2247,35 +2517,38 @@
       <span class="vprev-title">이렇게 읽었어요</span>
       <span class="vprev-badge" id="voiceBadge">기다리는 중</span>
     </div>
-    <div class="vprev-row">
-      <span class="vprev-k">시간</span>
-      <input type="time" id="vTime" aria-label="기록 시간">
-    </div>
-    <div class="vprev-row" style="align-items:flex-start;">
-      <span class="vprev-k" style="padding-top:6px;">종류</span>
-      <div class="chips" id="vTypes">
-        <button class="chip" type="button" data-vtype="meal">이유식</button>
-        <button class="chip" type="button" data-vtype="milk">분유</button>
-        <button class="chip" type="button" data-vtype="snack">간식</button>
-        <button class="chip" type="button" data-vtype="diaper">기저귀</button>
+    <div id="vSingle">
+      <div class="vprev-row">
+        <span class="vprev-k">시간</span>
+        <input type="time" id="vTime" aria-label="기록 시간">
+      </div>
+      <div class="vprev-row" style="align-items:flex-start;">
+        <span class="vprev-k" style="padding-top:6px;">종류</span>
+        <div class="chips" id="vTypes">
+          <button class="chip" type="button" data-vtype="meal">이유식</button>
+          <button class="chip" type="button" data-vtype="milk">분유</button>
+          <button class="chip" type="button" data-vtype="snack">간식</button>
+          <button class="chip" type="button" data-vtype="diaper">기저귀</button>
+        </div>
+      </div>
+      <div class="vprev-row" id="vAmountRow">
+        <span class="vprev-k">양</span>
+        <input type="text" id="vAmount" placeholder="예: 150ml · 80g" aria-label="기록 양">
+      </div>
+      <div class="vprev-row" id="vStatusRow" hidden style="align-items:flex-start;">
+        <span class="vprev-k" style="padding-top:6px;">상태</span>
+        <div class="chips" id="vStatus">
+          <button class="chip" type="button" data-vstatus="소변">소변</button>
+          <button class="chip" type="button" data-vstatus="대변">대변</button>
+          <button class="chip" type="button" data-vstatus="소변+대변">소변+대변</button>
+        </div>
+      </div>
+      <div class="vprev-row" style="margin-bottom:0;">
+        <span class="vprev-k">메모</span>
+        <input type="text" id="vNote" placeholder="메모 (선택)" aria-label="기록 메모">
       </div>
     </div>
-    <div class="vprev-row" id="vAmountRow">
-      <span class="vprev-k">양</span>
-      <input type="text" id="vAmount" placeholder="예: 150ml · 80g" aria-label="기록 양">
-    </div>
-    <div class="vprev-row" id="vStatusRow" hidden style="align-items:flex-start;">
-      <span class="vprev-k" style="padding-top:6px;">상태</span>
-      <div class="chips" id="vStatus">
-        <button class="chip" type="button" data-vstatus="소변">소변</button>
-        <button class="chip" type="button" data-vstatus="대변">대변</button>
-        <button class="chip" type="button" data-vstatus="소변+대변">소변+대변</button>
-      </div>
-    </div>
-    <div class="vprev-row" style="margin-bottom:0;">
-      <span class="vprev-k">메모</span>
-      <input type="text" id="vNote" placeholder="메모 (선택)" aria-label="기록 메모">
-    </div>
+    <div id="vMultiList" class="vmulti" hidden></div>
     <p class="row-hint" id="voiceHint" style="margin:8px 0 0;">말에서 읽은 값이에요. 필요하면 고쳐 주세요.</p>
   </div>
 
@@ -2321,6 +2594,19 @@
     </div>
     <p class="row-hint" id="authCodeHint" hidden>이 코드를 남편·조부모에게 보내면 같은 기록장을 함께 볼 수 있어요. (체험용 코드라 실제 연결은 아직 안 돼요)</p>
     <div class="auth-badge">☁️ 실제 <b>Supabase DB</b>를 연결하면 기기 간 실시간 동기화를 지원할 예정이에요. 지금은 이름·기록이 이 브라우저에만 저장됩니다.</div>
+  </div>
+</div>
+
+<!-- 사진 크게 보기 모달 -->
+<div class="photo-viewer" id="photoViewer" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button class="pv-backdrop" id="photoViewerBackdrop" type="button" aria-label="사진 닫기"></button>
+  <div class="pv-panel">
+    <img id="photoViewerImg" alt="첨부한 사진">
+    <p class="pv-cap" id="photoViewerCap"></p>
+    <div class="pv-actions">
+      <button class="cancel-btn" id="photoViewerClose" type="button">닫기</button>
+      <button class="pv-del" id="photoViewerDelete" type="button">사진 삭제</button>
+    </div>
   </div>
 </div>
 
@@ -2434,6 +2720,80 @@
   const DEFAULT_NAME = '우리 아기';
   const DAY_MS = 86400000;
 
+  /* ---------- 앱 이름 (헤더 · 브라우저 탭 · 홈 화면 이름) ---------- */
+  const APP_TITLE_KEY = 'baby:appTitle';
+  const DEFAULT_APP_TITLE = '육아 기록장';
+  function readAppTitle() {
+    try {
+      const v = (localStorage.getItem(APP_TITLE_KEY) || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+      return v || '';
+    } catch (e) { return ''; }
+  }
+  let SAVED_APP_TITLE = readAppTitle() || DEFAULT_APP_TITLE;
+
+  // manifest.webmanifest와 같은 기본값 — 앱 이름을 바꿀 때 이름·아이콘 경로만 갈아끼워 홈 화면 이름도 맞춥니다.
+  const BASE_MANIFEST = {
+    name: DEFAULT_APP_TITLE,
+    short_name: DEFAULT_APP_TITLE,
+    description: '이유식·분유·기저귀 기록부터 예방접종과 건강검진 일정, 성장 곡선, 첫 순간까지 한곳에 남기는 육아 기록장',
+    lang: 'ko',
+    dir: 'ltr',
+    start_url: './',
+    scope: './',
+    display: 'standalone',
+    display_override: ['standalone', 'minimal-ui'],
+    orientation: 'portrait',
+    background_color: '#FAF7F2',
+    theme_color: '#FAF7F2',
+    categories: ['lifestyle', 'health', 'productivity'],
+    icons: [
+      { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }
+    ]
+  };
+
+  function updateManifestTitle(title) {
+    const link = document.getElementById('manifestLink');
+    if (!link) return;
+    try {
+      if (title === DEFAULT_APP_TITLE) {
+        if (link.dataset.dynamic === '1') {
+          if (link.dataset.blobUrl) { try { URL.revokeObjectURL(link.dataset.blobUrl); } catch (e) {} }
+          delete link.dataset.dynamic;
+          delete link.dataset.blobUrl;
+          link.setAttribute('href', 'manifest.webmanifest');
+        }
+        return;
+      }
+      const base = new URL('./', location.href).href;
+      const m = JSON.parse(JSON.stringify(BASE_MANIFEST));
+      m.name = title;
+      m.short_name = title;
+      m.start_url = base;
+      m.scope = base;
+      m.icons = (m.icons || []).map(ic => Object.assign({}, ic, { src: new URL(String(ic.src).replace(/^\.\//, ''), base).href }));
+      const blob = new Blob([JSON.stringify(m)], { type: 'application/manifest+json' });
+      const url = URL.createObjectURL(blob);
+      if (link.dataset.blobUrl) { try { URL.revokeObjectURL(link.dataset.blobUrl); } catch (e) {} }
+      link.setAttribute('href', url);
+      link.dataset.dynamic = '1';
+      link.dataset.blobUrl = url;
+    } catch (e) {}
+  }
+
+  function applyAppTitle(title, withManifest) {
+    const clean = String(title || '').trim().replace(/\s+/g, ' ').slice(0, 24) || DEFAULT_APP_TITLE;
+    const el = document.getElementById('appTitleText');
+    if (el) el.textContent = clean;
+    document.title = clean;
+    const meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (meta) meta.setAttribute('content', clean);
+    if (withManifest !== false) updateManifestTitle(clean);
+    return clean;
+  }
+
   // 아이 정보를 넣지 않고 시작한 경우: 오늘 기준 약 9개월 전을 기본 생일로 잡습니다.
   function nineMonthsAgo() {
     const now = new Date();
@@ -2468,9 +2828,9 @@
     const md = document.getElementById('mileDate');
     if (gd) gd.min = BABY.birth;
     if (md) md.min = BABY.birth;
-    document.title = `${BABY.name} 육아 기록장`;
   }
   applyBaby(BABY);
+  applyAppTitle(SAVED_APP_TITLE);
 
   // 생일과 날짜를 받아 생후 일수(D+)와 만 개월 수를 계산. 생일 전이면 null.
   function ageFor(birthIso, dateStr) {
@@ -2599,6 +2959,9 @@
       const shownType = (item.type === 'meal' && isSnackEntry(item)) ? 'snack' : item.type;
       const titleAmt = item.amount ? ` · ${escapeHtml(item.amount)}` : '';
       const timeRange = item.endTime ? `${escapeHtml(item.time)} ~ ${escapeHtml(item.endTime)}` : escapeHtml(item.time || '');
+      const photoBtn = item.photo
+        ? `<button type="button" class="photo-thumb entry-thumb" data-photo-log="${escapeHtml(item.key)}" aria-label="${escapeHtml(NAMES[shownType] || '기록')} 사진 크게 보기"><img src="${escapeHtml(item.photo)}" alt="${escapeHtml(NAMES[shownType] || '기록')} 사진"></button>`
+        : '';
       return `
         <div class="entry" data-key="${escapeHtml(item.key)}">
           <div class="entry-left">
@@ -2609,6 +2972,7 @@
                 <span class="entry-time">${timeRange}</span>
               </div>
               ${item.note ? `<div class="entry-note">${escapeHtml(item.note)}</div>` : ''}
+              ${photoBtn}
             </div>
           </div>
           <div class="entry-actions">
@@ -2670,6 +3034,9 @@
     document.getElementById('compAmount').placeholder = cfg.amtPh;
     document.getElementById('compNote').value = '';
     document.getElementById('compNote').placeholder = cfg.notePh;
+    // 기저귀 기록에는 사진을 붙일 수 있어요.
+    document.getElementById('compPhotoWrap').hidden = type !== 'diaper';
+    compPhotoField.reset('');
 
     const chipsEl = document.getElementById('compChips');
     chipsEl.innerHTML = cfg.chips.map(c => `<button class="chip" type="button" data-val="${c}">${c}</button>`).join('');
@@ -2685,6 +3052,7 @@
   document.getElementById('closeComp').addEventListener('click', () => {
     document.getElementById('composer').classList.remove('show');
     document.querySelectorAll('.qbtn').forEach(b => b.classList.remove('active'));
+    compPhotoField.reset('');
   });
 
   document.getElementById('compChips').addEventListener('click', e => {
@@ -2702,10 +3070,13 @@
     const amount = document.getElementById('compAmount').value.trim();
     const note = document.getElementById('compNote').value.trim();
     const entry = { date: currentDate, time, type: activeType, amount, note };
+    if (activeType === 'diaper' && compPhotoField.photo) entry.photo = compPhotoField.photo;
     const key = `log:${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    localStorage.setItem(key, JSON.stringify(entry));
+    try { localStorage.setItem(key, JSON.stringify(entry)); }
+    catch (e) { toast('이 브라우저 저장 공간이 부족해 저장하지 못했어요'); return; }
     document.getElementById('composer').classList.remove('show');
     document.querySelectorAll('.qbtn').forEach(b => b.classList.remove('active'));
+    compPhotoField.reset('');
     render();
     toast('기록을 저장했어요');
   });
@@ -2766,6 +3137,9 @@
     ).join('');
 
     renderAmountChips(shownType, (item.amount || '').trim());
+    // 기저귀 기록을 고칠 때는 사진도 넣거나 뺄 수 있어요.
+    document.getElementById('editPhotoWrap').hidden = shownType !== 'diaper';
+    editPhotoField.reset(item.photo || '');
 
     document.getElementById('editSheetTitle').textContent = `${NAMES[shownType] || '기록'} 수정`;
     document.body.classList.add('sheet-open');
@@ -2776,6 +3150,7 @@
   function closeEditSheet() {
     editingKey = null;
     editTypeTouched = false;
+    editPhotoField.reset('');
     sheetEl.classList.remove('open');
     backdropEl.classList.remove('open');
     document.body.classList.remove('sheet-open');
@@ -2788,6 +3163,7 @@
     editTypeTouched = true;
     document.querySelectorAll('#editTypeChips .chip').forEach(c => c.classList.toggle('selected', c === btn));
     document.getElementById('editSheetTitle').textContent = `${NAMES[editType] || '기록'} 수정`;
+    document.getElementById('editPhotoWrap').hidden = editType !== 'diaper';
     renderAmountChips(editType, document.getElementById('editAmount').value.trim());
   });
 
@@ -2812,7 +3188,10 @@
 
     // 같은 키에 덮어써서 기존 기록을 그대로 살립니다(날짜·수면 시간 등 다른 값 유지).
     const updated = Object.assign({}, item, { date: item.date || currentDate, time, type, amount, note });
-    localStorage.setItem(editingKey, JSON.stringify(updated));
+    if (type === 'diaper' && editPhotoField.photo) updated.photo = editPhotoField.photo;
+    else delete updated.photo;
+    try { localStorage.setItem(editingKey, JSON.stringify(updated)); }
+    catch (e) { toast('이 브라우저 저장 공간이 부족해 저장하지 못했어요'); return; }
 
     closeEditSheet();
     render();
@@ -2843,6 +3222,15 @@
       del.textContent = '정말 삭제? ✕';
       clearTimeout(confirmTimer);
       confirmTimer = setTimeout(resetDeleteConfirm, 3000);
+      return;
+    }
+    const photoThumb = e.target.closest('.photo-thumb');
+    if (photoThumb && photoThumb.dataset.photoLog) {
+      const pk = photoThumb.dataset.photoLog;
+      const pitem = readKey(pk);
+      if (pitem && pitem.photo) {
+        openPhotoViewer(pitem.photo, `${formatDateLabel(pitem.date || currentDate)} ${pitem.time || ''} ${NAMES[pitem.type] || '기록'}`.trim(), { kind: 'log', key: pk });
+      }
       return;
     }
     const row = e.target.closest('.entry');
@@ -4226,6 +4614,135 @@
     if (b && b.dataset.cid) openChkSheet(b.dataset.cid);
   });
 
+  /* ================= 📷 사진 첨부 (리사이즈 · 압축 · 크게 보기) ================= */
+  const PHOTO_MAX_SIDE = 640;
+  const PHOTO_JPEG_QUALITY = 0.72;
+
+  // 고른 사진을 최대 변 640px · JPEG quality 0.72로 줄여 data URL로 돌려줍니다.
+  function compressPhotoFile(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !/^image\//.test(file.type || '')) { reject(new Error('not-image')); return; }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const w0 = img.naturalWidth || img.width;
+          const h0 = img.naturalHeight || img.height;
+          if (!w0 || !h0) { URL.revokeObjectURL(url); reject(new Error('empty')); return; }
+          const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(w0, h0));
+          const w = Math.max(1, Math.round(w0 * scale));
+          const h = Math.max(1, Math.round(h0 * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', PHOTO_JPEG_QUALITY);
+          URL.revokeObjectURL(url);
+          if (!dataUrl || dataUrl.indexOf('data:image/jpeg') !== 0) { reject(new Error('encode')); return; }
+          resolve(dataUrl);
+        } catch (e) {
+          try { URL.revokeObjectURL(url); } catch (e2) {}
+          reject(e);
+        }
+      };
+      img.onerror = () => { try { URL.revokeObjectURL(url); } catch (e) {} reject(new Error('load')); };
+      img.src = url;
+    });
+  }
+
+  // 파일 입력 하나를 미리보기·사진 빼기 버튼과 연결합니다. photo 에 현재 data URL을 들고 있습니다.
+  function wirePhotoField(cfg) {
+    const input = document.getElementById(cfg.input);
+    const prev = document.getElementById(cfg.prev);
+    const img = document.getElementById(cfg.img);
+    const removeBtn = document.getElementById(cfg.remove);
+    const state = {
+      photo: '',
+      set(dataUrl) {
+        this.photo = dataUrl || '';
+        if (this.photo) {
+          img.src = this.photo;
+          prev.hidden = false;
+        } else {
+          prev.hidden = true;
+          img.removeAttribute('src');
+        }
+      },
+      reset(dataUrl) {
+        this.set(dataUrl || '');
+        try { input.value = ''; } catch (e) {}
+      }
+    };
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      compressPhotoFile(file).then(dataUrl => {
+        state.set(dataUrl);
+        toast('사진을 넣었어요');
+      }).catch(() => {
+        toast('사진을 불러오지 못했어요. 다른 사진으로 다시 해 보세요');
+      }).then(() => { try { input.value = ''; } catch (e) {} });
+    });
+    removeBtn.addEventListener('click', () => {
+      state.set('');
+      try { input.value = ''; } catch (e) {}
+      toast('사진을 뺐어요');
+    });
+    return state;
+  }
+
+  const compPhotoField = wirePhotoField({ input: 'compPhotoInput', prev: 'compPhotoPrev', img: 'compPhotoImg', remove: 'compPhotoRemove' });
+  const editPhotoField = wirePhotoField({ input: 'editPhotoInput', prev: 'editPhotoPrev', img: 'editPhotoImg', remove: 'editPhotoRemove' });
+  const milePhotoField = wirePhotoField({ input: 'milePhotoInput', prev: 'milePhotoPrev', img: 'milePhotoImg', remove: 'milePhotoRemove' });
+
+  /* ---------- 사진 크게 보기 모달 ---------- */
+  const photoViewerEl = document.getElementById('photoViewer');
+  let photoViewerTarget = null;
+  function openPhotoViewer(src, caption, target) {
+    if (!src) return;
+    document.getElementById('photoViewerImg').src = src;
+    document.getElementById('photoViewerCap').textContent = caption || '';
+    document.getElementById('photoViewerDelete').hidden = !target;
+    photoViewerTarget = target || null;
+    photoViewerEl.hidden = false;
+  }
+  function closePhotoViewer() {
+    photoViewerEl.hidden = true;
+    photoViewerTarget = null;
+    document.getElementById('photoViewerImg').removeAttribute('src');
+    document.getElementById('photoViewerCap').textContent = '';
+  }
+  document.getElementById('photoViewerClose').addEventListener('click', closePhotoViewer);
+  document.getElementById('photoViewerBackdrop').addEventListener('click', closePhotoViewer);
+  document.getElementById('photoViewerDelete').addEventListener('click', () => {
+    const t = photoViewerTarget;
+    if (!t) return;
+    if (t.kind === 'log') {
+      const item = readKey(t.key);
+      if (item) {
+        delete item.photo;
+        try { localStorage.setItem(t.key, JSON.stringify(item)); } catch (e) {}
+        render();
+      }
+    } else if (t.kind === 'mile') {
+      const key = 'mile:' + t.id;
+      const item = readKey(key);
+      if (item) {
+        delete item.photo;
+        try { localStorage.setItem(key, JSON.stringify(item)); } catch (e) {}
+        renderMile();
+      }
+    }
+    closePhotoViewer();
+    toast('사진을 지웠어요');
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !photoViewerEl.hidden) closePhotoViewer();
+  });
+
   /* ================= 첫 순간 · 발달 기록 ================= */
   const MILE_DEFS = [
     { id: 'smile', name: '첫 웃음', win: '1~2개월' },
@@ -4268,6 +4785,7 @@
         name: v.name || (def ? def.name : '첫 순간'),
         date: v.date || '',
         memo: v.memo || '',
+        photo: v.photo || '',
         win: def ? def.win : ''
       };
     }).filter(r => r.date).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
@@ -4299,6 +4817,7 @@
             <div class="mile-name">${escapeHtml(r.name)}</div>
             <div class="mile-meta">${mileMeta(r)}</div>
             ${r.memo ? `<div class="mile-memo">${escapeHtml(r.memo)}</div>` : ''}
+            ${r.photo ? `<button type="button" class="photo-thumb mile-thumb" data-photo-mile="${escapeHtml(r.id)}" aria-label="${escapeHtml(r.name)} 사진 크게 보기"><img src="${escapeHtml(r.photo)}" alt="${escapeHtml(r.name)} 사진"></button>` : ''}
           </div>
           <div class="grow-acts">
             <button class="edit-btn" data-medit="${escapeHtml(r.id)}" aria-label="첫 순간 수정">수정</button>
@@ -4351,6 +4870,7 @@
     document.getElementById('mileName').value = existing.name || (def ? def.name : '');
     document.getElementById('mileDate').value = existing.date || todayStr();
     document.getElementById('mileMemo').value = existing.memo || '';
+    milePhotoField.reset(existing.photo || '');
     const del = document.getElementById('mileDelete');
     del.hidden = !id;
     del.dataset.armed = '0';
@@ -4361,6 +4881,7 @@
   function closeMileSheet() {
     mileEditingId = null;
     mileNewPreset = null;
+    milePhotoField.reset('');
     closeSheetNow(mileSheetEl, mileBackdropEl);
   }
 
@@ -4379,7 +4900,10 @@
     if (!date) { toast('달성한 날을 골라 주세요'); return; }
     if (!ageInfo(date)) { toast('태어난 날 이후 날짜로 골라 주세요'); return; }
     const key = 'mile:' + (mileEditingId || mileNewPreset || ('custom_' + stamp()));
-    localStorage.setItem(key, JSON.stringify({ name: name, date: date, memo: memo }));
+    const rec = { name: name, date: date, memo: memo };
+    if (milePhotoField.photo) rec.photo = milePhotoField.photo;
+    try { localStorage.setItem(key, JSON.stringify(rec)); }
+    catch (e) { toast('이 브라우저 저장 공간이 부족해 저장하지 못했어요'); return; }
     closeMileSheet();
     renderMile();
     toast('첫 순간을 남겼어요 🎉');
@@ -4429,6 +4953,17 @@
     }
     const ed = e.target.closest('.edit-btn');
     if (ed && ed.dataset.medit) { openMileSheet(ed.dataset.medit, null); return; }
+    const thumb = e.target.closest('.photo-thumb');
+    if (thumb && thumb.dataset.photoMile) {
+      const id = thumb.dataset.photoMile;
+      const v = readKey('mile:' + id);
+      if (v && v.photo) {
+        const p = (v.date || '').split('-');
+        const cap = `${v.name || '첫 순간'}${v.date ? ` · ${Number(p[1])}.${Number(p[2])}` : ''}`;
+        openPhotoViewer(v.photo, cap, { kind: 'mile', id: id });
+      }
+      return;
+    }
     const row = e.target.closest('.mile-item');
     if (row && row.dataset.id) openMileSheet(row.dataset.id, null);
   });
@@ -4463,7 +4998,8 @@
     document.getElementById('setSheetTitle').textContent = firstRun ? '먼저 아이 정보를 알려 주세요' : '아이 정보';
     document.getElementById('setSheetSub').innerHTML = firstRun
       ? '이름과 태어난 날을 넣으면 생후 일수(D+)와 개월 수, 접종·검진 일정을 맞춰 드려요.<br>나중에 언제든지 바꿀 수 있어요.'
-      : '이름이나 태어난 날을 바꾸면 D+·개월 수와 접종·검진 일정이 다시 계산돼요.';
+      : '이름이나 태어난 날을 바꾸면 D+·개월 수와 접종·검진 일정이 다시 계산돼요.<br>앱 이름은 헤더와 브라우저 탭 제목에 바로 함께 바뀌어요.';
+    document.getElementById('setAppTitle').value = SAVED_APP_TITLE;
     document.getElementById('setName').value = BABY.name;
     document.getElementById('setBirth').value = BABY.birth;
     document.getElementById('setSave').textContent = firstRun ? '시작하기' : '저장하기';
@@ -4475,6 +5011,9 @@
   function closeSetSheet() {
     closeSheetNow(setSheetEl, setBackdropEl);
     setFirstRun = false;
+    // 저장하지 않고 닫으면 미리보기로 바꾼 앱 이름을 원래 이름으로 되돌립니다.
+    const titleEl = document.getElementById('appTitleText');
+    if (titleEl && titleEl.textContent !== SAVED_APP_TITLE) applyAppTitle(SAVED_APP_TITLE, false);
   }
 
   function rerenderAll() {
@@ -4495,14 +5034,24 @@
     document.getElementById(id).addEventListener('input', updateSetPreview);
     document.getElementById(id).addEventListener('change', updateSetPreview);
   });
+  // 앱 이름은 입력하는 동안에도 헤더·탭 제목에 바로 미리 보여 줍니다. (저장은 [저장하기]에서)
+  document.getElementById('setAppTitle').addEventListener('input', () => {
+    applyAppTitle(document.getElementById('setAppTitle').value, false);
+  });
 
   document.getElementById('setSave').addEventListener('click', () => {
     const name = document.getElementById('setName').value.trim().slice(0, 20) || DEFAULT_NAME;
     const birth = document.getElementById('setBirth').value;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(birth)) { toast('태어난 날을 골라 주세요'); return; }
+    const appTitle = applyAppTitle(document.getElementById('setAppTitle').value, false);
     const wasFirst = setFirstRun;
-    try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ name: name, birth: birth })); }
+    try {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify({ name: name, birth: birth }));
+      localStorage.setItem(APP_TITLE_KEY, appTitle);
+    }
     catch (e) { toast('이 브라우저에 저장하지 못했어요'); return; }
+    SAVED_APP_TITLE = appTitle;
+    applyAppTitle(SAVED_APP_TITLE, true);
     applyBaby({ name: name, birth: birth });
     closeSetSheet();
     rerenderAll();
@@ -4519,7 +5068,8 @@
     '아까 3시에 분유 200 먹었어',
     '방금 이유식 150ml 잘 먹음',
     '16:30 간식 사과퓨레 80g',
-    '기저귀 대변 갈았어'
+    '기저귀 대변 갈았어',
+    '오전 4시에 분유 240, 오전 8시에 이유식 150미리'
   ];
 
   // 종류를 알아보는 낱말 — 문장에서 가장 앞에 나온 낱말로 종류를 정합니다.
@@ -4543,10 +5093,117 @@
   const VOICE_TYPE_WORDS = [];
   Object.keys(VOICE_TYPES).forEach(k => VOICE_TYPE_WORDS.push.apply(VOICE_TYPE_WORDS, VOICE_TYPES[k]));
 
-  // 말한 문장에서 시간·종류·양·메모를 나눠 읽습니다. (데모용 규칙 파서)
-  function parseVoiceSentence(raw) {
+  // 시간 표현 하나를 통째로 집어내는 정규식 (새벽 포함). split·paser 양쪽에서 같은 모양을 씁니다.
+  const VOICE_TIME_SRC = '(?:오전|아침|오후|점심|저녁|밤|낮|새벽)\\s*\\d{1,2}\\s*시(?:\\s*\\d{1,2}\\s*분|\\s*반)?\\s*(?:에|쯤|경)?|\\d{1,2}\\s*[:：]\\s*\\d{1,2}\\s*(?:에|쯤|경)?|\\d{1,2}\\s*시(?:\\s*\\d{1,2}\\s*분|\\s*반)?\\s*(?:에|쯤|경)?';
+  const VOICE_AMPM_RE = /오전|아침|오후|점심|저녁|밤|낮|새벽/;
+  const VOICE_PM_RE = /오후|점심|저녁|밤|낮/;
+
+  // 문장에서 가장 앞에 나온 종류 낱말 찾기
+  function findFirstTypeWord(s) {
+    let found = null;
+    Object.keys(VOICE_TYPES).forEach(type => {
+      VOICE_TYPES[type].forEach(kw => {
+        const idx = s.indexOf(kw);
+        if (idx < 0) return;
+        if (!found || idx < found.idx || (idx === found.idx && kw.length > found.kw.length)) {
+          found = { type: type, kw: kw, idx: idx };
+        }
+      });
+    });
+    return found;
+  }
+
+  // 종류 낱말이 떨어져 붙어 있을 때(예: "분유 200 기저귀 대변") 두 번째 종류 앞에서 나눕니다.
+  // 낱말 경계에서 시작하고, 앞 항목에 숫자(양·시간)가 있을 때만 새 항목으로 봅니다.
+  function splitBySecondType(piece) {
+    const first = findFirstTypeWord(piece);
+    if (!first) return [piece];
+    let best = null;
+    Object.keys(VOICE_TYPES).forEach(type => {
+      if (type === first.type) return;
+      VOICE_TYPES[type].forEach(kw => {
+        let from = first.idx + first.kw.length;
+        while (from < piece.length) {
+          const idx = piece.indexOf(kw, from);
+          if (idx < 0) break;
+          from = idx + kw.length;
+          const prev = idx > 0 ? piece.charAt(idx - 1) : ' ';
+          if (!/[\s\d,，\/]/.test(prev)) continue;
+          const before = piece.slice(0, idx);
+          if (!/\d/.test(before)) continue;
+          if (!best || idx < best.idx) best = { idx: idx };
+        }
+      });
+    });
+    if (!best) return [piece];
+    const left = piece.slice(0, best.idx).trim();
+    const right = piece.slice(best.idx).trim();
+    if (!left || !right) return [piece];
+    return [left].concat(splitBySecondType(right));
+  }
+
+  // 한 줄을 구분자(쉼표·/·그리고·먹고·하고·이랑·랑 …)로 나눕니다.
+  // 구분자 뒤에 시간·종류·숫자가 전혀 없으면 메모가 이어진 것으로 보고 앞 항목에 붙입니다.
+  function splitVoiceLine(line) {
+    const re = /\s*[,，\/;]\s*|\s+(?:그리고|또는)\s+|\s+또\s+|\s*(?:먹고|마시고|하고|주고|바꾸고|갈고)\s+(?=\S)|\s*(?:먹고|마시고|하고|주고)\s*(?=\d)|\s*(?:이랑|랑)\s+(?=\S)/g;
+    const raw = [];
+    let last = 0, m, sep = '';
+    while ((m = re.exec(line))) {
+      if (m[0] === '') { re.lastIndex++; continue; }
+      raw.push({ text: line.slice(last, m.index), sep: sep });
+      sep = m[0];
+      last = m.index + m[0].length;
+    }
+    raw.push({ text: line.slice(last), sep: sep });
+    const kept = [];
+    raw.forEach(p => {
+      const t = p.text.trim();
+      if (!t) return;
+      if (!kept.length) { kept.push(t); return; }
+      const hasSignal = new RegExp(VOICE_TIME_SRC).test(t) || !!findFirstTypeWord(t) || /\d/.test(t);
+      if (hasSignal) kept.push(t);
+      else kept[kept.length - 1] = kept[kept.length - 1] + p.sep + t;
+    });
+    return kept;
+  }
+
+  // 한 문장을 여러 절로 나눕니다: 줄바꿈·구분자, 그리고 다음 시간 표현·종류 낱말이 시작되는 곳.
+  function splitVoiceClauses(raw) {
+    const text = String(raw || '').replace(/\r/g, '');
+    const out = [];
+    text.split(/\n+/).forEach(line => {
+      splitVoiceLine(line).forEach(seg => {
+        const re = new RegExp(VOICE_TIME_SRC, 'g');
+        const marks = [];
+        let m;
+        while ((m = re.exec(seg))) {
+          if (m[0] === '') { re.lastIndex++; continue; }
+          marks.push({ start: m.index });
+        }
+        const parts = [];
+        let from = 0;
+        marks.forEach(mk => {
+          const before = seg.slice(from, mk.start);
+          if (before.trim() && (/\d/.test(before) || findFirstTypeWord(before))) {
+            parts.push(before.trim());
+            from = mk.start;
+          }
+        });
+        const tail = seg.slice(from).trim();
+        if (tail) parts.push(tail);
+        parts.forEach(p => {
+          splitBySecondType(p).forEach(x => { if (x.trim()) out.push(x.trim()); });
+        });
+      });
+    });
+    return out;
+  }
+
+  // 절 하나에서 시간·종류·양·메모를 읽습니다. (데모용 규칙 파서)
+  function parseVoiceClause(raw, opts) {
+    opts = opts || {};
     const text = String(raw || '').replace(/\s+/g, ' ').trim();
-    const out = { text: text, time: nowTimeStr(), timeLabel: '', type: null, amount: '', note: '', missing: [] };
+    const out = { text: text, time: nowTimeStr(), timeLabel: '', type: null, amount: '', note: '', missing: [], hasTime: false };
     if (!text) { out.missing.push('type'); return out; }
 
     let work = ' ' + text + ' ';
@@ -4555,9 +5212,9 @@
     let minute = 0;
     let phrase = '';
 
-    // 1) 시간 — 오전/오후 N시, HH:MM, N시 M분/반, 숫자만 있으면 "지난번 그 시각"
-    if ((m = work.match(/(오전|아침|오후|점심|저녁|밤|낮)\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분|\s*반)?\s*(?:에|쯤|경)?/))) {
-      const pm = /오후|점심|저녁|밤|낮/.test(m[1]);
+    // 1) 시간 — 오전/오후/새벽 N시, HH:MM, N시 M분/반
+    if ((m = work.match(/(오전|아침|오후|점심|저녁|밤|낮|새벽)\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분|\s*반)?\s*(?:에|쯤|경)?/))) {
+      const pm = VOICE_PM_RE.test(m[1]);
       hour = (Number(m[2]) % 12) + (pm ? 12 : 0);
       minute = m[3] ? Number(m[3]) : (/반/.test(m[0]) ? 30 : 0);
       phrase = m[0];
@@ -4571,11 +5228,12 @@
       phrase = m[0];
     }
 
+    const relative = /방금|금방|아까는|아까|지금|조금\s*전|좀\s*전/.test(text);
     if (hour !== null) {
       hour = Math.max(0, Math.min(23, hour));
       minute = Math.max(0, Math.min(59, minute));
       // 오전/오후를 말하지 않았으면 지금보다 가까운 지난 시각으로 봅니다. (예: 지금 23시, "아까 3시" → 15:00)
-      if (!/오전|아침|오후|점심|저녁|밤|낮/.test(phrase) && !/[:：]/.test(phrase)) {
+      if (!VOICE_AMPM_RE.test(phrase) && !/[:：]/.test(phrase)) {
         const now = new Date();
         const nowMin = now.getHours() * 60 + now.getMinutes();
         const cands = [hour, hour + 12].filter(h => h < 24);
@@ -4584,45 +5242,43 @@
       }
       out.time = `${pad(hour)}:${pad(minute)}`;
       out.timeLabel = phrase.replace(/\s+/g, ' ').trim();
+      out.hasTime = true;
       work = work.replace(phrase, ' ');
+    } else if (relative) {
+      out.time = nowTimeStr();
+    } else if (opts.inheritedTime) {
+      // 시간을 말하지 않은 뒤 항목은 앞 항목의 시각을 그대로 이어 받습니다.
+      out.time = opts.inheritedTime;
+      out.inherited = true;
     }
 
-    work = work.replace(/방금|금방|아까는|아까|조금\s*전|좀\s*전/g, ' ');
+    work = work.replace(/방금|금방|아까는|아까|지금|조금\s*전|좀\s*전/g, ' ');
 
     // 2) 종류
-    let found = null;
-    Object.keys(VOICE_TYPES).forEach(type => {
-      VOICE_TYPES[type].forEach(kw => {
-        const idx = work.indexOf(kw);
-        if (idx < 0) return;
-        if (!found || idx < found.idx || (idx === found.idx && kw.length > found.kw.length)) {
-          found = { type: type, kw: kw, idx: idx };
-        }
-      });
-    });
+    const found = findFirstTypeWord(work);
     if (found) {
       out.type = found.type;
       work = work.replace(found.kw, ' ');
-    } else {
-      out.missing.push('type');
     }
 
-    // 3) 양 (Nml · Ng) — 단위가 없으면 분유·이유식은 ml, 간식은 g로 봅니다.
-    const amountMatch = work.match(/(\d+(?:[.,]\d+)?)\s*(ml|mL|ML|cc|씨씨|밀리리터|그램|g|개)?/);
-    let amountText = '';
+    // 3) 양 (Nml · Ng · 말로 하면 "미리"로 들리기도 함) — 단위가 없으면 분유·이유식은 ml, 간식은 g
+    const amountMatch = work.match(/(\d+(?:[.,]\d+)?)\s*(ml|mL|ML|cc|씨씨|밀리리터|미리리터|밀리|미리|그램|g|개)?/);
+    let rawAmount = null;
     if (amountMatch) {
       const n = parseFloat(String(amountMatch[1]).replace(',', '.'));
       let unit = (amountMatch[2] || '').toLowerCase();
-      if (unit === 'cc' || unit === '씨씨' || unit === '밀리리터') unit = 'ml';
+      if (unit === 'cc' || unit === '씨씨' || unit === '밀리리터' || unit === '밀리' || unit === '미리' || unit === '미리리터') unit = 'ml';
       if (unit === '그램') unit = 'g';
-      if (isFinite(n)) {
-        const val = fmtNum(n);
-        if (unit) amountText = val + unit;
-        else if (out.type === 'milk' || out.type === 'meal') amountText = val + 'ml';
-        else if (out.type === 'snack') amountText = val + 'g';
-      }
+      if (isFinite(n)) rawAmount = { n: n, unit: unit };
       work = work.replace(amountMatch[0], ' ');
     }
+
+    // 종류를 빠뜨리고 "오전 5시 240"처럼 말한 경우: ml 맥락(시간·여러 항목·ml 단위)이면 분유로 추정합니다.
+    if (!out.type && rawAmount && (rawAmount.unit === 'ml' || !rawAmount.unit) && (out.hasTime || relative || opts.inMulti)) {
+      out.type = 'milk';
+      out.inferredType = true;
+    }
+    if (!out.type) out.missing.push('type');
 
     // 4) 기저귀는 양 대신 상태(소변/대변)를 담습니다.
     if (out.type === 'diaper') {
@@ -4632,21 +5288,54 @@
       if (!out.amount) out.missing.push('status');
       work = work.replace(/대변|응가|똥|소변|오줌|쉬/g, ' ');
     } else {
-      out.amount = amountText;
+      if (rawAmount) {
+        const val = fmtNum(rawAmount.n);
+        let unit = rawAmount.unit;
+        if (!unit) {
+          if (out.type === 'snack') unit = 'g';
+          else if (out.type === 'milk' || out.type === 'meal') unit = 'ml';
+        }
+        out.amount = unit ? val + unit : val;
+      }
       if (!out.amount) out.missing.push('amount');
     }
 
-    // 5) 메모 — 남은 낱말에서 군더더기를 덜어 냅니다.
+    // 5) 메모 — 남은 낱말에서 군더더기를 덜어 냅니다. ("새우로" → "새우")
     const good = /잘\s*먹|다\s*먹|완식|잘\s*마/.test(text);
     let note = work
       .replace(/[,，.!?~"'“”‘’]/g, ' ')
       .split(/\s+/)
       .filter(t => t && VOICE_STOP.indexOf(t) < 0 && VOICE_TYPE_WORDS.indexOf(t) < 0 && !/^[에을를이가은는도와랑좀전다]$/.test(t))
+      .map(t => t.replace(/^([가-힣]{2,})(?:으로|로)$/, '$1'))
       .join(' ');
     note = note.replace(/([가-힣])(퓨레|요거트)/g, '$1 $2').trim();
     if (good) note = note ? `${note} · 잘 먹음` : '잘 먹음';
     out.note = note.slice(0, 60);
     return out;
+  }
+
+  // 한 문장에 이어 말한 여러 기록을 배열로 돌려줍니다.
+  function parseVoiceLogs(raw) {
+    const text = String(raw || '').replace(/\r/g, '').trim();
+    if (!text) return [];
+    const clauses = splitVoiceClauses(text);
+    const out = [];
+    let inheritedTime = '';
+    clauses.forEach(clause => {
+      const parsed = parseVoiceClause(clause, { inMulti: clauses.length > 1, inheritedTime: inheritedTime });
+      if (parsed.type || parsed.amount || parsed.note || parsed.hasTime) {
+        out.push(parsed);
+        inheritedTime = parsed.time;
+      }
+    });
+    return out;
+  }
+
+  // 기존 호출과 호환: 문장의 첫 번째 기록을 돌려줍니다.
+  function parseVoiceSentence(raw) {
+    const list = parseVoiceLogs(raw);
+    if (list.length) return list[0];
+    return parseVoiceClause(raw, {});
   }
 
   /* ---------- 말로 기록 시트 ---------- */
@@ -4667,6 +5356,7 @@
   const MIC_NO_RESPONSE = '마이크가 응답하지 않아요. 다시 눌러 보거나 아래에 문장을 적어 주세요.';
 
   let vState = { time: '', type: null, amount: '', note: '' };
+  let vItems = [];             // 한 문장에서 읽은 여러 기록 (2개 이상이면 카드 목록으로 보여 줌)
   let vParsed = null;
   let recog = null;        // 지금 살아 있는 인식기 — 한 번 쓰고 나면 반드시 버립니다.
   let listening = false;
@@ -4676,7 +5366,7 @@
   let micFinalText = '';   // 이번 시도에서 확정(final)된 문장
   let micInterimText = ''; // 이번 시도에서 아직 확정되지 않은(interim) 문장
   let voiceTextOwned = false; // 사용자가 직접 고친 문장이면 마이크 결과로 덮지 않습니다.
-  let lastVoiceSave = { sig: '', at: 0 };
+  let lastVoiceSaves = new Map(); // 항목별 중복 저장 방지 서명 → 저장 시각(ms)
 
   function setMicHint(text, warn) {
     if (!micHintEl) return;
@@ -4830,8 +5520,10 @@
         return;
       }
       writeVoiceText(heard);
-      if (vParsed && vParsed.type) {
+      if (voiceAllValid()) {
         setMicHint(`이렇게 들었어요: “${heard}” 아래에서 확인하고 기록하기를 눌러 주세요.`, false);
+      } else if (vItems.length >= 2) {
+        setMicHint(`이렇게 들었어요: “${heard}” 아래에서 빠진 항목의 종류·상태를 골라 주세요.`, true);
       } else {
         setMicHint(`이렇게 들었어요: “${heard}” 종류를 못 읽었어요. 아래 종류에서 골라 주세요. 문장은 위에 그대로 남겨 뒀어요.`, true);
       }
@@ -4854,7 +5546,87 @@
     }, 10000);
   }
 
-  function syncVoicePreview() {
+  function voiceItemValid(it) {
+    return !!(it && it.type && (it.type !== 'diaper' || it.amount));
+  }
+  function voiceAllValid() {
+    return vItems.length > 0 && vItems.every(voiceItemValid);
+  }
+
+  const VOICE_TYPE_SHORT = { meal: '이유식', milk: '분유', snack: '간식', diaper: '기저귀' };
+
+  // 2개 이상 읽혔을 때 항목을 카드 목록으로 그립니다.
+  function renderVoiceList() {
+    const wrap = document.getElementById('vMultiList');
+    wrap.innerHTML = vItems.map((it, i) => {
+      const t = it.type;
+      const icon = t ? (ICONS[t] || '') : '';
+      const badge = t ? `${icon} ${VOICE_TYPE_SHORT[t] || NAMES[t] || '기록'}` : '종류를 골라 주세요';
+      const isDiaper = t === 'diaper';
+      const amtField = isDiaper
+        ? `<select class="vrec-amount" data-f="amount" aria-label="${i + 1}번째 기저귀 상태">
+            <option value="">골라 주세요</option>
+            ${['소변', '대변', '소변+대변'].map(s => `<option value="${s}"${it.amount === s ? ' selected' : ''}>${s}</option>`).join('')}
+          </select>`
+        : `<input type="text" class="vrec-amount" data-f="amount" value="${escapeHtml(it.amount || '')}" placeholder="${t === 'snack' ? '예: 80g' : '예: 150ml'}" aria-label="${i + 1}번째 기록 양">`;
+      return `<div class="vrec${voiceItemValid(it) ? '' : ' miss'}" data-idx="${i}">
+          <div class="vrec-top">
+            <span class="vrec-no">${i + 1}</span>
+            <input type="time" class="vrec-time" data-f="time" value="${escapeHtml(it.time || '')}" aria-label="${i + 1}번째 기록 시간">
+            <span class="vrec-badge ${t || ''}">${badge}</span>
+            <button class="vrec-del" type="button" data-f="del" aria-label="${i + 1}번째 기록 빼기">×</button>
+          </div>
+          <div class="vrec-body">
+            <div class="vrec-row">
+              <span class="vrec-k">종류</span>
+              <select class="vrec-type" data-f="type" aria-label="${i + 1}번째 기록 종류">
+                <option value="">골라 주세요</option>
+                <option value="meal"${t === 'meal' ? ' selected' : ''}>이유식</option>
+                <option value="milk"${t === 'milk' ? ' selected' : ''}>분유</option>
+                <option value="snack"${t === 'snack' ? ' selected' : ''}>간식</option>
+                <option value="diaper"${t === 'diaper' ? ' selected' : ''}>기저귀</option>
+              </select>
+            </div>
+            <div class="vrec-row">
+              <span class="vrec-k">${isDiaper ? '상태' : '양'}</span>
+              ${amtField}
+            </div>
+            <div class="vrec-row">
+              <span class="vrec-k">메모</span>
+              <input type="text" class="vrec-note" data-f="note" value="${escapeHtml(it.note || '')}" placeholder="메모 (선택)" aria-label="${i + 1}번째 기록 메모">
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function updateVoiceMultiSummary() {
+    const n = vItems.length;
+    const badCount = vItems.filter(it => !voiceItemValid(it)).length;
+    voiceSaveEl.textContent = `${n}건 한꺼번에 기록하기`;
+    voiceSaveEl.disabled = n === 0 || badCount > 0;
+    voiceBadgeEl.classList.toggle('miss', badCount > 0);
+    if (badCount > 0) {
+      voiceBadgeEl.textContent = `${n}건 · ${badCount}건 확인 필요`;
+      voiceHintEl.textContent = '종류나 기저귀 상태를 골라 주세요. ×를 누르면 그 항목을 뺄 수 있어요.';
+    } else {
+      voiceBadgeEl.textContent = `${n}건 읽었어요`;
+      voiceHintEl.textContent = '필요하면 고치거나 ×로 빼고, 한꺼번에 기록해 보세요.';
+    }
+  }
+
+  function syncVoicePreview(opts) {
+    const multi = vItems.length >= 2;
+    document.getElementById('vSingle').hidden = multi;
+    document.getElementById('vMultiList').hidden = !multi;
+    if (multi) {
+      if (!opts || opts.list !== false) renderVoiceList();
+      updateVoiceMultiSummary();
+      return;
+    }
+    document.getElementById('vMultiList').innerHTML = '';
+    voiceSaveEl.textContent = '이대로 기록하기';
+
     const isDiaper = vState.type === 'diaper';
     document.getElementById('vTime').value = vState.time || '';
     document.querySelectorAll('#vTypes .chip').forEach(c => {
@@ -4896,10 +5668,19 @@
     });
     if (!text.trim()) {
       vParsed = null;
+      vItems = [];
       vState = { time: nowTimeStr(), type: null, amount: '', note: '' };
     } else {
-      vParsed = parseVoiceSentence(text);
-      vState = { time: vParsed.time, type: vParsed.type, amount: vParsed.amount, note: vParsed.note };
+      const list = parseVoiceLogs(text);
+      if (list.length) {
+        vParsed = list[0];
+        vItems = list.map(p => ({ time: p.time, type: p.type, amount: p.amount, note: p.note, missing: p.missing || [] }));
+        vState = vItems[0];
+      } else {
+        vParsed = null;
+        vItems = [];
+        vState = { time: nowTimeStr(), type: null, amount: '', note: '' };
+      }
     }
     syncVoicePreview();
   }
@@ -4907,12 +5688,13 @@
   function openVoiceSheet() {
     stopMic(MIC_IDLE, false); // 앞서 남아 있을 인식기·타이머부터 정리합니다.
     document.getElementById('voiceSub').innerHTML =
-      '말하거나 문장을 적으면 시간·종류·양을 나눠 담아요. <b>' + escapeHtml(formatDateLabel(currentDate)) + '</b> 기록에 저장됩니다.';
+      '한 번에 여러 개를 이어 말해도(예: 분유 240하고 이유식 150) 나눠 담아요. <b>' + escapeHtml(formatDateLabel(currentDate)) + '</b> 기록에 저장됩니다.';
     voiceTextEl.value = '';
     voiceTextOwned = false;
     vParsed = null;
+    vItems = [];
     vState = { time: nowTimeStr(), type: null, amount: '', note: '' };
-    lastVoiceSave = { sig: '', at: 0 };
+    pruneVoiceSaves(Date.now()); // 다른 시트에서 저장한 지 1.5초 안이면 같은 기록을 다시 막습니다.
     if (SpeechRec) {
       micBtn.disabled = false;
       paintMic(false);
@@ -4982,27 +5764,123 @@
     syncVoicePreview();
   });
 
+  /* ---------- 여러 기록 미리보기 카드 편집 ---------- */
+  const multiListEl = document.getElementById('vMultiList');
+  multiListEl.addEventListener('input', e => {
+    const row = e.target.closest('.vrec');
+    if (!row) return;
+    const it = vItems[Number(row.dataset.idx)];
+    if (!it) return;
+    const f = e.target.dataset.f;
+    if (f === 'amount') it.amount = e.target.value.trim();
+    else if (f === 'note') it.note = e.target.value;
+    updateVoiceMultiSummary();
+  });
+  multiListEl.addEventListener('change', e => {
+    const row = e.target.closest('.vrec');
+    if (!row) return;
+    const it = vItems[Number(row.dataset.idx)];
+    if (!it) return;
+    const f = e.target.dataset.f;
+    if (f === 'time') {
+      it.time = e.target.value || nowTimeStr();
+      updateVoiceMultiSummary();
+    } else if (f === 'type') {
+      const next = e.target.value || null;
+      if (it.type !== next) it.amount = ''; // 종류를 바꾸면 양·상태는 새 종류에 맞게 비웁니다.
+      it.type = next;
+      renderVoiceList();
+      updateVoiceMultiSummary();
+    } else if (f === 'amount') {
+      it.amount = e.target.value;
+      updateVoiceMultiSummary();
+    }
+  });
+  multiListEl.addEventListener('click', e => {
+    const del = e.target.closest('.vrec-del');
+    if (!del) return;
+    const row = del.closest('.vrec');
+    if (!row) return;
+    const idx = Number(row.dataset.idx);
+    vItems.splice(idx, 1);
+    if (vItems.length >= 2) {
+      vState = vItems[0];
+      renderVoiceList();
+      updateVoiceMultiSummary();
+    } else if (vItems.length === 1) {
+      vState = vItems[0];
+      syncVoicePreview();
+    } else {
+      vItems = [];
+      vState = { time: nowTimeStr(), type: null, amount: '', note: '' };
+      syncVoicePreview();
+    }
+    toast('항목을 뺐어요');
+  });
+
+  function pruneVoiceSaves(now) {
+    lastVoiceSaves.forEach((at, sig) => { if (now - at >= 1500) lastVoiceSaves.delete(sig); });
+  }
+
   voiceSaveEl.addEventListener('click', () => {
-    if (!vState.type) { toast('종류를 골라 주세요'); return; }
-    const type = vState.type;
-    const time = document.getElementById('vTime').value || nowTimeStr();
-    const amount = type === 'diaper'
-      ? vState.amount
-      : (document.getElementById('vAmount').value.trim() || vState.amount);
-    const note = document.getElementById('vNote').value.trim();
+    const multi = vItems.length >= 2;
+    let items;
+    if (multi) {
+      items = vItems.map(it => ({
+        time: it.time || nowTimeStr(),
+        type: it.type,
+        amount: (it.amount || '').trim(),
+        note: (it.note || '').trim()
+      }));
+    } else {
+      const type = vState.type;
+      const time = document.getElementById('vTime').value || nowTimeStr();
+      const amount = type === 'diaper'
+        ? vState.amount
+        : (document.getElementById('vAmount').value.trim() || vState.amount);
+      const note = document.getElementById('vNote').value.trim();
+      items = [{ time: time, type: type, amount: amount, note: note }];
+    }
+
+    for (let i = 0; i < items.length; i++) {
+      if (!items[i].type) { toast('종류를 골라 주세요'); return; }
+      if (items[i].type === 'diaper' && !items[i].amount) { toast('기저귀 상태를 골라 주세요'); return; }
+    }
+
     // 버튼을 두 번 눌러도 같은 기록이 두 번 남지 않게 합니다.
-    const sig = [currentDate, time, type, amount, note].join('|');
+    // 서명은 항목별로 따로 두어, 한꺼번에 저장할 때 서로 막지 않게 합니다.
     const stampNow = Date.now();
-    if (lastVoiceSave.sig === sig && stampNow - lastVoiceSave.at < 1500) return;
-    const entry = { date: currentDate, time: time, type: type, amount: amount, note: note };
-    const key = `log:${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    try { localStorage.setItem(key, JSON.stringify(entry)); }
-    catch (e) { toast('이 브라우저에 저장하지 못했어요'); return; }
-    lastVoiceSave = { sig: sig, at: stampNow };
+    pruneVoiceSaves(stampNow);
+    const pending = [];
+    let skipped = 0;
+    items.forEach(it => {
+      const sig = [currentDate, it.time, it.type, it.amount, it.note].join('|');
+      const prevAt = lastVoiceSaves.get(sig) || 0;
+      if (stampNow - prevAt < 1500) { skipped++; return; }
+      pending.push({ it: it, sig: sig });
+    });
+    if (!pending.length) { toast('방금 저장한 기록이에요'); return; }
+
+    const saved = [];
+    try {
+      pending.forEach(p => {
+        let key;
+        do { key = `log:${Date.now()}_${Math.random().toString(36).slice(2, 7)}`; } while (localStorage.getItem(key));
+        const entry = { date: currentDate, time: p.it.time, type: p.it.type, amount: p.it.amount, note: p.it.note };
+        localStorage.setItem(key, JSON.stringify(entry));
+        saved.push(p);
+      });
+    } catch (e) { toast('이 브라우저에 저장하지 못했어요'); return; }
+    saved.forEach(p => lastVoiceSaves.set(p.sig, stampNow));
+
     closeVoiceSheet();
     render();
     if (currentTab === 'month') renderMonth();
-    toast(`${NAMES[type]} 기록을 저장했어요`);
+    if (multi) {
+      toast(skipped ? `${saved.length}건 저장 · 중복 ${skipped}건은 건너뛰었어요` : `${saved.length}건을 한꺼번에 저장했어요`);
+    } else {
+      toast(`${NAMES[saved[0].it.type]} 기록을 저장했어요`);
+    }
   });
 
   micBtn.addEventListener('click', () => {
