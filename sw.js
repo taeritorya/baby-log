@@ -1,6 +1,6 @@
 /* 자람노트 서비스 워커 — 홈 화면에 추가한 뒤 오프라인에서도 열립니다.
    네트워크를 먼저 시도하고, 실패하면 캐시로 응답합니다(새 버전이 바로 반영되도록). */
-const CACHE = 'baby-log-v8';
+const CACHE = 'baby-log-v9';
 const ASSETS = [
   './',
   './index.html',

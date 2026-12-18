@@ -365,6 +365,19 @@
     color: var(--muted);
     line-height: 1.4;
   }
+  .intake-timing {
+    margin: 9px 0 0;
+    padding: 7px 10px;
+    background: var(--card-soft);
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    line-height: 1.45;
+    word-break: keep-all;
+    font-variant-numeric: tabular-nums;
+  }
+  .intake-timing[hidden] { display: none; }
   .intake-parts {
     display: flex;
     flex-direction: column;
@@ -806,10 +819,11 @@
 
   .export-row {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 8px;
   }
+  .export-row .xbtn { padding: 10px 5px; font-size: 12.5px; line-height: 1.3; }
   .xbtn {
     border: 1px solid var(--border);
     background: var(--card);
@@ -1958,6 +1972,105 @@
     word-break: break-all;
   }
   .code-box .cancel-btn { flex: none; padding: 7px 11px; font-size: 12.5px; }
+
+  /* ---------- 소아과 1장 요약 ---------- */
+  .peds-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px; margin-top: 10px; }
+  .peds-page {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 13px 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+    word-break: keep-all;
+    font-variant-numeric: tabular-nums;
+  }
+  .peds-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 9px;
+    border-bottom: 2px solid var(--text);
+  }
+  .peds-brand { font-family: Jua, Pretendard, sans-serif; font-size: 17px; line-height: 1.2; }
+  .peds-brand small { display: block; font-family: Pretendard, sans-serif; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+  .peds-date { font-size: 11.5px; font-weight: 700; color: var(--muted); text-align: right; white-space: nowrap; }
+  .peds-who { font-size: 12.5px; font-weight: 700; margin: 0 0 8px; }
+  .peds-sec { margin-top: 10px; }
+  .peds-h { font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 0 0 4px; }
+  .peds-table { width: 100%; border-collapse: collapse; font-size: 11.5px; table-layout: fixed; }
+  .peds-table th, .peds-table td { border: 1px solid var(--border); padding: 5px 3px; text-align: center; vertical-align: top; }
+  .peds-table th { background: var(--card-soft); font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .peds-table td.d { font-weight: 700; white-space: nowrap; }
+  .peds-table td .sub { display: block; font-size: 10px; color: var(--muted); font-weight: 500; }
+  .peds-table tr.total td { background: var(--card-soft); font-weight: 700; }
+  .peds-table td.peds-poo { text-align: left; font-size: 11px; line-height: 1.5; background: var(--card); }
+  .peds-poo .poo-line { margin: 0 0 2px; }
+  .peds-photos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+  .peds-photos img { width: 42px; height: 42px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); display: block; }
+  .peds-lines { list-style: none; margin: 0; padding: 0; font-size: 11.5px; line-height: 1.55; }
+  .peds-lines li { position: relative; padding-left: 10px; margin-bottom: 1px; word-break: keep-all; }
+  .peds-lines li::before { content: "·"; position: absolute; left: 1px; color: var(--muted); }
+  .peds-lines li.none { color: var(--muted); }
+  .peds-lines .k { font-weight: 700; }
+  .peds-foot { margin: 10px 0 0; font-size: 10px; color: var(--muted); text-align: center; }
+
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    html, body { background: #fff !important; }
+    body > *:not(#pedsSheet) { display: none !important; }
+    body.sheet-open { overflow: visible !important; }
+    #pedsSheet {
+      position: static !important;
+      display: block !important;
+      width: auto !important;
+      max-width: none !important;
+      max-height: none !important;
+      overflow: visible !important;
+      transform: none !important;
+      visibility: visible !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      background: #fff !important;
+      margin: 0 !important;
+    }
+    #pedsSheet .sheet-grab,
+    #pedsSheet .sheet-head,
+    #pedsSheet .sheet-sub,
+    #pedsSheet .peds-actions,
+    #pedsSheet .peds-print-hint { display: none !important; }
+    #pedsSheet .peds-page {
+      background: #fff !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      color: #111 !important;
+      font-size: 10.5pt;
+      line-height: 1.45;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    #pedsSheet .peds-brand { font-size: 18pt; }
+    #pedsSheet .peds-brand small,
+    #pedsSheet .peds-date,
+    #pedsSheet .peds-h,
+    #pedsSheet .peds-foot,
+    #pedsSheet .peds-table td .sub,
+    #pedsSheet .peds-lines li.none,
+    #pedsSheet .peds-lines li::before { color: #444 !important; }
+    #pedsSheet .peds-table { font-size: 9.5pt; }
+    #pedsSheet .peds-table th, #pedsSheet .peds-table td { border-color: #888 !important; padding: 4pt 3pt; }
+    #pedsSheet .peds-table th, #pedsSheet .peds-table tr.total td { background: #f2f2f2 !important; }
+    #pedsSheet .peds-table td .sub { font-size: 8pt; }
+    #pedsSheet .peds-lines, #pedsSheet .peds-h { font-size: 9.5pt; }
+    #pedsSheet .peds-who { font-size: 10.5pt; }
+    #pedsSheet .peds-photos img { width: 34px; height: 34px; }
+  }
 </style>
 </head>
 <body>
@@ -2028,6 +2141,7 @@
         </div>
       </div>
       <p class="intake-note" id="intakeNote"></p>
+      <p class="intake-timing" id="intakeTiming" hidden></p>
     </section>
 
     <section class="summary-grid">
@@ -2151,6 +2265,7 @@
 
     <div class="export-row">
       <button class="xbtn primary" id="csvBtn">⬇️ CSV 내려받기</button>
+      <button class="xbtn" id="pedsBtn">🩺 소아과 1장 요약</button>
       <button class="xbtn" id="copyBtn">📋 요약 복사</button>
     </div>
     <p class="ltable-note">CSV는 엑셀·구글시트에서 바로 열려요. 일별 집계와 상세 내역이 함께 담깁니다.</p>
@@ -2629,6 +2744,23 @@
   </div>
 </div>
 
+<!-- 소아과 · 어린이집 1장 요약 시트 -->
+<div class="sheet-backdrop" id="pedsBackdrop"></div>
+<div class="sheet" id="pedsSheet" role="dialog" aria-modal="true" aria-labelledby="pedsTitle">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <h3 id="pedsTitle">🩺 소아과 1장 요약</h3>
+    <button class="close-btn" id="pedsClose" aria-label="닫기">✕</button>
+  </div>
+  <p class="sheet-sub">최근 3일 기록과 예방접종·영유아 건강검진을 진료용 한 장으로 정리했어요.</p>
+  <div class="peds-page" id="pedsPage"></div>
+  <div class="peds-actions">
+    <button class="xbtn" id="pedsCopyBtn" type="button">📋 요약 복사</button>
+    <button class="xbtn primary" id="pedsPrintBtn" type="button">🖨️ PDF 저장 / 인쇄</button>
+  </div>
+  <p class="peds-print-hint" style="margin:8px 0 0;font-size:11px;color:var(--muted);text-align:center;">인쇄 창에서 ‘PDF로 저장’을 고르면 PDF 파일로도 남길 수 있어요.</p>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (function() {
@@ -2974,6 +3106,9 @@
       noteEl.style.display = 'none';
     }
 
+    // 마지막 수유·이유식 기준 다음 끼니 한 줄
+    updateIntakeTiming();
+
     // Timeline
     const tl = document.getElementById('timeline');
     if (!logs.length) {
@@ -3015,6 +3150,70 @@
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  /* ================= ⏱️ 다음 수유·이유식 타이밍 한 줄 ================= */
+  function clockToMin(t) {
+    const m = /^(\d{1,2}):(\d{2})/.exec(String(t || ''));
+    if (!m) return null;
+    const h = Number(m[1]), mi = Number(m[2]);
+    if (h > 23 || mi > 59) return null;
+    return h * 60 + mi;
+  }
+  function clockHM(mins) {
+    const m = ((Math.round(mins) % 1440) + 1440) % 1440;
+    return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+  }
+  // 오늘 기준: 오늘·최근 7일의 분유/이유식 간격으로 다음 끼니 시각을 한 줄로 보여 줍니다.
+  // (간식과 기저귀는 제외, 기록이 없거나 다른 날짜를 보고 있을 때는 조용히 숨김)
+  function updateIntakeTiming() {
+    const el = document.getElementById('intakeTiming');
+    if (!el) return;
+    const today = todayStr();
+    if (currentDate !== today) { el.hidden = true; el.textContent = ''; return; }
+
+    const daySet = {};
+    for (let i = 0; i < 7; i++) daySet[shiftDate(today, -i)] = true;
+    const feeds = getAllLogs()
+      .filter(x => daySet[x.date] && (x.type === 'milk' || x.type === 'meal') && !isSnackEntry(x) && clockToMin(x.time) !== null)
+      .map(x => ({ date: x.date, type: x.type, min: clockToMin(x.time), t: String(x.time).slice(0, 5) }))
+      .sort((a, b) => (a.date + a.t).localeCompare(b.date + b.t));
+
+    const todayFeeds = feeds.filter(x => x.date === today);
+    if (!todayFeeds.length) { el.hidden = true; el.textContent = ''; return; }
+
+    // 같은 날 이어진 끼니 사이 간격 중 30분 ~ 8시간만 유효 간격으로 셉니다(밤사이 공백 제외).
+    const gaps = [];
+    for (let i = 1; i < feeds.length; i++) {
+      const prev = feeds[i - 1], cur = feeds[i];
+      if (prev.date !== cur.date) continue;
+      const g = cur.min - prev.min;
+      if (g >= 30 && g <= 480) gaps.push(g);
+    }
+    let avg = 210; // 기록이 적을 때 참고 기본값: 3시간 30분
+    let basis = 'default';
+    if (gaps.length >= 2) {
+      const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+      avg = Math.max(90, Math.min(360, mean)); // 1시간 30분 ~ 6시간으로 보정
+      basis = 'avg';
+    }
+
+    const last = todayFeeds[todayFeeds.length - 1];
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const elapsed = Math.max(0, nowMin - last.min);
+    const kindLabel = last.type === 'meal' ? '이유식' : '분유';
+    const rawNext = last.min + avg;
+    const nextStart = Math.round(rawNext / 5) * 5;
+    const nextEnd = nextStart + 30;
+    const nextDay = nextStart >= 1440 ? '내일 ' : '';
+    const elapsedTxt = elapsed >= 60 ? `${Math.floor(elapsed / 60)}시간 ${elapsed % 60}분` : `${elapsed}분`;
+    const avgTxt = avg >= 60 ? `${Math.floor(avg / 60)}시간 ${Math.round(avg % 60)}분` : `${Math.round(avg)}분`;
+    el.textContent = `⏱️ 마지막 ${kindLabel}(${last.t}) 후 ${elapsedTxt} · 다음 끼니 ${nextDay}${clockHM(nextStart)}~${clockHM(nextEnd)}쯤 예상`;
+    el.title = basis === 'avg'
+      ? `최근 7일 평균 간격 ${avgTxt} 기준`
+      : `기록이 적어 기본 간격 3시간 30분 기준`;
+    el.hidden = false;
+  }
+
   /* ================= 탭 ================= */
   const TABS = ['day', 'month', 'vac', 'grow', 'mile'];
   let currentTab = 'day';
@@ -3036,6 +3235,7 @@
     document.getElementById('panelVac').hidden = name !== 'vac';
     document.getElementById('panelGrow').hidden = name !== 'grow';
     document.getElementById('panelMile').hidden = name !== 'mile';
+    if (name === 'day') updateIntakeTiming();
     if (name === 'month') renderMonth();
     if (name === 'vac') renderVac();
     if (name === 'grow') renderGrow();
@@ -3514,7 +3714,8 @@
     document.getElementById('sumSheet').classList.remove('open');
     document.getElementById('sumBackdrop').classList.remove('open');
     if (!document.getElementById('editSheet').classList.contains('open') &&
-        !document.getElementById('vacSheet').classList.contains('open')) {
+        !document.getElementById('vacSheet').classList.contains('open') &&
+        !document.getElementById('pedsSheet').classList.contains('open')) {
       document.body.classList.remove('sheet-open');
     }
   }
@@ -6167,9 +6368,249 @@
     if (e.key !== 'Escape') return;
     if (voiceSheetEl.classList.contains('open')) closeVoiceSheet();
     else if (authSheetEl.classList.contains('open')) closeAuthSheet();
+    else if (pedsSheetEl.classList.contains('open')) closePedsSheet();
   });
 
   renderAuthState();
+
+
+  /* ================= 🩺 소아과 · 어린이집 1장 요약 ================= */
+  const pedsSheetEl = document.getElementById('pedsSheet');
+  const pedsBackdropEl = document.getElementById('pedsBackdrop');
+  const PEDS_DAYS = 3; // 오늘 포함 최근 3일
+
+  function weekdayKo(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return WEEK[new Date(y, m - 1, d).getDay()];
+  }
+
+  function pedsDayStats(dateStr) {
+    const logs = getAllLogs().filter(x => x.date === dateStr);
+    const out = {
+      date: dateStr, milkMl: 0, milkCnt: 0, mealMl: 0, mealCnt: 0,
+      snackMl: 0, snackG: 0, snackCnt: 0,
+      diaperCnt: 0, peeCnt: 0, pooCnt: 0, pooNotes: [], pooPhotos: []
+    };
+    logs.slice().sort((a, b) => (a.time || '').localeCompare(b.time || '')).forEach(item => {
+      if (isSnackEntry(item)) {
+        const a = parseAmount(item.amount);
+        out.snackCnt++; out.snackMl += a.ml; out.snackG += a.g;
+      } else if (item.type === 'meal') {
+        const a = parseAmount(item.amount);
+        out.mealCnt++; out.mealMl += a.ml + a.g;
+      } else if (item.type === 'milk') {
+        out.milkCnt++; out.milkMl += parseAmount(item.amount).ml;
+      } else if (item.type === 'diaper') {
+        out.diaperCnt++;
+        const txt = `${item.amount || ''} ${item.note || ''}`;
+        if (txt.includes('소변') || txt.includes('쉬')) out.peeCnt++;
+        if (txt.includes('대변') || txt.includes('응가')) {
+          out.pooCnt++;
+          if (item.note) out.pooNotes.push(item.note);
+          if (item.photo) out.pooPhotos.push(item.photo);
+        }
+      }
+    });
+    return out;
+  }
+
+  function pedsCareSummary() {
+    const today = todayStr();
+    const customs = loadCustomDefs();
+    const vacItems = VAC_DEFS.map(def => {
+      const data = readVac(def.id) || {};
+      return { name: def.name, data: data, range: vacRange(def), done: !!data.done, custom: false };
+    }).concat(customs.map(def => {
+      const data = readVac(def.id) || {};
+      return { name: def.name, data: data, range: null, done: !!data.done, custom: true };
+    }));
+    const vacDone = vacItems.filter(x => x.done)
+      .sort((a, b) => String(b.data.date || '').localeCompare(String(a.data.date || '')));
+    const vacPlan = vacItems.filter(x => !x.done && (x.custom || (x.range && x.range.to >= today)))
+      .sort((a, b) => String(a.range ? a.range.from : '9999').localeCompare(String(b.range ? b.range.from : '9999')));
+
+    const chkMap = {};
+    collect('chk:').forEach(v => { chkMap[v._id] = v; });
+    const chkItems = CHK_DEFS.map(def => {
+      const data = chkMap[def.id] || {};
+      return { name: def.name, data: data, range: chkRangeOf(def), done: !!data.done };
+    });
+    const chkDone = chkItems.filter(x => x.done)
+      .sort((a, b) => String(b.data.date || '').localeCompare(String(a.data.date || '')));
+    const chkPlan = chkItems.filter(x => !x.done && x.range.to >= today)
+      .sort((a, b) => a.range.from.localeCompare(b.range.from));
+    return { vacDone: vacDone, vacPlan: vacPlan, chkDone: chkDone, chkPlan: chkPlan };
+  }
+
+  function pedsDoneTxt(x) {
+    const bits = [];
+    if (x.data.date) bits.push(dot(x.data.date));
+    if (x.data.place) bits.push(x.data.place);
+    return x.name + (bits.length ? ` (${bits.join(' · ')})` : '');
+  }
+  function pedsPlanTxt(x) {
+    if (!x.range) return `${x.name} (시기 미정)`;
+    const now = x.range.from <= todayStr();
+    return `${x.name} (${now ? '지금 시기 ' : ''}${dot(x.range.from)} ~ ${dot(x.range.to)})`;
+  }
+
+  function pedsData() {
+    const today = todayStr();
+    const days = [];
+    for (let i = PEDS_DAYS - 1; i >= 0; i--) days.push(pedsDayStats(shiftDate(today, -i)));
+    const care = pedsCareSummary();
+    const careLines = {
+      vacDone: care.vacDone.slice(0, 3).map(pedsDoneTxt),
+      vacPlan: care.vacPlan.slice(0, 3).map(pedsPlanTxt),
+      chkDone: care.chkDone.slice(0, 2).map(pedsDoneTxt),
+      chkPlan: care.chkPlan.slice(0, 2).map(pedsPlanTxt)
+    };
+    return { today: today, days: days, care: careLines };
+  }
+
+  function pedsAgeHeadHtml() {
+    const info = SAVED_PROFILE ? ageInfo(todayStr()) : null;
+    let who = escapeHtml(BABY.name || DEFAULT_NAME);
+    if (info) who += ` · <b>D+${info.dPlus}</b> · <b>만 ${info.months}개월</b> <span style="font-weight:500;color:var(--muted)">(${BIRTH.y}.${pad(BIRTH.m)}.${pad(BIRTH.d)}생)</span>`;
+    return who;
+  }
+
+  function buildPedsHtml() {
+    const d = pedsData();
+    const appTitle = SAVED_APP_TITLE || DEFAULT_APP_TITLE;
+    const [ty, tm, td] = d.today.split('-').map(Number);
+
+    let rows = '';
+    d.days.forEach(s => {
+      const [, mm, dd] = s.date.split('-').map(Number);
+      const label = `${pad(mm)}.${pad(dd)} <span style="font-weight:500;color:var(--muted)">(${weekdayKo(s.date)})</span>`;
+      const c = (v, sub) => `${v}${sub ? `<span class="sub">${sub}</span>` : ''}`;
+      rows += `<tr>
+        <td class="d">${label}</td>
+        <td>${c(s.milkMl ? fmtNum(s.milkMl) + 'ml' : '–', s.milkCnt ? s.milkCnt + '회' : '')}</td>
+        <td>${c(s.mealMl ? fmtNum(s.mealMl) + 'ml' : '–', s.mealCnt ? s.mealCnt + '회' : '')}</td>
+        <td>${c((s.snackMl || s.snackG) ? fmtQty(s.snackMl, s.snackG) : '–', s.snackCnt ? s.snackCnt + '회' : '')}</td>
+        <td>${c(s.diaperCnt ? s.diaperCnt + '회' : '–', s.diaperCnt ? `소변 ${s.peeCnt} · 대변 ${s.pooCnt}` : '')}</td>
+      </tr>`;
+      if (s.pooNotes.length || s.pooPhotos.length) {
+        const notes = s.pooNotes.map(n => escapeHtml(n)).join(' / ');
+        const photos = s.pooPhotos.slice(0, 4).map(p => `<img src="${escapeHtml(p)}" alt="대변 사진">`).join('');
+        rows += `<tr><td colspan="5" class="peds-poo">
+          ${notes ? `<div class="poo-line">💩 대변 메모: ${notes}</div>` : ''}
+          ${photos ? `<div class="peds-photos">${photos}</div>` : ''}
+        </td></tr>`;
+      }
+    });
+    const tot = { milk: 0, meal: 0, snackMl: 0, snackG: 0, diaper: 0, pee: 0, poo: 0 };
+    d.days.forEach(s => {
+      tot.milk += s.milkMl; tot.meal += s.mealMl; tot.snackMl += s.snackMl; tot.snackG += s.snackG;
+      tot.diaper += s.diaperCnt; tot.pee += s.peeCnt; tot.poo += s.pooCnt;
+    });
+    rows += `<tr class="total">
+      <td class="d">${PEDS_DAYS}일 합계</td>
+      <td>${fmtNum(tot.milk)}ml</td>
+      <td>${fmtNum(tot.meal)}ml</td>
+      <td>${(tot.snackMl || tot.snackG) ? fmtQty(tot.snackMl, tot.snackG) : '–'}</td>
+      <td>${tot.diaper}회${tot.diaper ? `<span class="sub">소변 ${tot.pee} · 대변 ${tot.poo}</span>` : ''}</td>
+    </tr>`;
+
+    const listHtml = (arr, emptyTxt) => arr.length
+      ? arr.map(t => `<li>${escapeHtml(t)}</li>`).join('')
+      : `<li class="none">${emptyTxt}</li>`;
+
+    return `
+      <div class="peds-top">
+        <div class="peds-brand">🐣 ${escapeHtml(appTitle)}<small>소아과 · 어린이집 1장 요약</small></div>
+        <div class="peds-date">기준일<br>${ty}.${pad(tm)}.${pad(td)} (${weekdayKo(d.today)})</div>
+      </div>
+      <p class="peds-who">${pedsAgeHeadHtml()}</p>
+
+      <div class="peds-sec">
+        <p class="peds-h">🍼 최근 ${PEDS_DAYS}일 섭취 · 기저귀</p>
+        <table class="peds-table">
+          <thead><tr><th style="width:23%">날짜</th><th>분유</th><th>이유식</th><th>간식</th><th>기저귀</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+
+      <div class="peds-sec">
+        <p class="peds-h">💉 예방접종</p>
+        <ul class="peds-lines">
+          <li><span class="k">최근 완료</span> ${d.care.vacDone.length ? escapeHtml(d.care.vacDone.join(', ')) : '<span class="none">기록 없음</span>'}</li>
+          <li><span class="k">예정</span> ${d.care.vacPlan.length ? escapeHtml(d.care.vacPlan.join(', ')) : '<span>없음</span>'}</li>
+        </ul>
+      </div>
+
+      <div class="peds-sec">
+        <p class="peds-h">🩺 영유아 건강검진</p>
+        <ul class="peds-lines">
+          <li><span class="k">최근 완료</span> ${d.care.chkDone.length ? escapeHtml(d.care.chkDone.join(', ')) : '<span class="none">기록 없음</span>'}</li>
+          <li><span class="k">예정</span> ${d.care.chkPlan.length ? escapeHtml(d.care.chkPlan.join(', ')) : '<span>없음</span>'}</li>
+        </ul>
+      </div>
+
+      <p class="peds-foot">${escapeHtml(appTitle)} 기록 기준으로 자동 정리한 진료 참고용 요약이에요.</p>
+    `;
+  }
+
+  function pedsSummaryText() {
+    const d = pedsData();
+    const appTitle = SAVED_APP_TITLE || DEFAULT_APP_TITLE;
+    const [ty, tm, td] = d.today.split('-').map(Number);
+    const lines = [`[${appTitle}] 소아과 1장 요약`];
+    let head = `기준일 ${ty}.${pad(tm)}.${pad(td)} (${weekdayKo(d.today)})`;
+    if (SAVED_PROFILE) {
+      const info = ageInfo(d.today);
+      head += ` · ${BABY.name}` + (info ? ` (D+${info.dPlus} · 만 ${info.months}개월 · ${BIRTH.y}.${pad(BIRTH.m)}.${pad(BIRTH.d)}생)` : '');
+    }
+    lines.push(head);
+    lines.push('', `■ 최근 ${PEDS_DAYS}일`);
+    d.days.forEach(s => {
+      const [, mm, dd] = s.date.split('-').map(Number);
+      const snackTxt = (s.snackMl || s.snackG) ? fmtQty(s.snackMl, s.snackG) : '0';
+      lines.push(`· ${pad(mm)}.${pad(dd)} (${weekdayKo(s.date)}) — 분유 ${fmtNum(s.milkMl)}ml(${s.milkCnt}회) · 이유식 ${fmtNum(s.mealMl)}ml(${s.mealCnt}회) · 간식 ${snackTxt}(${s.snackCnt}회) · 기저귀 ${s.diaperCnt}회(소변 ${s.peeCnt} · 대변 ${s.pooCnt})`);
+      if (s.pooNotes.length) lines.push(`   대변 메모: ${s.pooNotes.join(' / ')}`);
+      if (s.pooPhotos.length) lines.push(`   대변 사진 ${s.pooPhotos.length}장`);
+    });
+    const totMilk = d.days.reduce((a, s) => a + s.milkMl, 0);
+    const totMeal = d.days.reduce((a, s) => a + s.mealMl, 0);
+    const totDiaper = d.days.reduce((a, s) => a + s.diaperCnt, 0);
+    lines.push(`· ${PEDS_DAYS}일 합계 — 분유 ${fmtNum(totMilk)}ml · 이유식 ${fmtNum(totMeal)}ml · 기저귀 ${totDiaper}회`);
+    lines.push('', '■ 예방접종');
+    lines.push(`· 최근 완료: ${d.care.vacDone.length ? d.care.vacDone.join(', ') : '기록 없음'}`);
+    lines.push(`· 예정: ${d.care.vacPlan.length ? d.care.vacPlan.join(', ') : '없음'}`);
+    lines.push('', '■ 영유아 건강검진');
+    lines.push(`· 최근 완료: ${d.care.chkDone.length ? d.care.chkDone.join(', ') : '기록 없음'}`);
+    lines.push(`· 예정: ${d.care.chkPlan.length ? d.care.chkPlan.join(', ') : '없음'}`);
+    return lines.join('\n');
+  }
+
+  function openPedsSheet() {
+    document.getElementById('pedsPage').innerHTML = buildPedsHtml();
+    openSheetNow(pedsSheetEl, pedsBackdropEl);
+  }
+  function closePedsSheet() {
+    closeSheetNow(pedsSheetEl, pedsBackdropEl);
+  }
+
+  document.getElementById('pedsBtn').addEventListener('click', openPedsSheet);
+  document.getElementById('pedsClose').addEventListener('click', closePedsSheet);
+  pedsBackdropEl.addEventListener('click', closePedsSheet);
+  document.getElementById('pedsPrintBtn').addEventListener('click', () => { window.print(); });
+  document.getElementById('pedsCopyBtn').addEventListener('click', () => {
+    const text = pedsSummaryText();
+    const fallback = () => openSumSheet(text, '소아과 1장 요약');
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => toast('소아과 1장 요약을 복사했어요'),
+          fallback
+        );
+        return;
+      }
+    } catch (e) {}
+    fallback();
+  });
 
   /* ================= 공통 ================= */
   let toastTimer = null;
@@ -6194,6 +6635,8 @@
   renderHeadSub();
   render();
   setTab(currentTab, false);
+  // 경과 시간이 계속 갱신되도록 1분마다 다음 끼니 한 줄만 다시 계산합니다.
+  setInterval(() => { if (currentTab === 'day') updateIntakeTiming(); }, 60000);
 
   // 처음 방문했으면 아이 정보(이름·생일)를 먼저 물어봅니다.
   if (!SAVED_PROFILE) setTimeout(() => openSetSheet(true), 350);
