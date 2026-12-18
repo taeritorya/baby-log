@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>육아 기록장</title>
-<meta name="description" content="이유식·분유·수면·기저귀 기록부터 예방접종과 건강검진 일정, 성장 곡선, 첫 순간까지 한곳에 남기는 육아 기록장입니다.">
+<title>자람노트</title>
+<meta name="description" content="아이가 자라는 걸 적는 수첩, 자람노트. 이유식·분유·수면·기저귀 기록부터 예방접종과 건강검진 일정, 성장 곡선, 첫 순간까지 한곳에 남기는 육아 기록 앱입니다.">
 <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1917" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="육아 기록장">
+<meta name="apple-mobile-web-app-title" content="자람노트">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest" id="manifestLink">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1964,7 +1964,7 @@
 <div class="wrap">
   <header class="app-head">
     <div class="head-row">
-      <h1 class="app-title"><span class="egg" aria-hidden="true">🐣</span><span id="appTitleText">육아 기록장</span></h1>
+      <h1 class="app-title"><span class="egg" aria-hidden="true">🐣</span><span id="appTitleText">자람노트</span></h1>
       <div class="head-actions">
         <button class="acct-btn" id="accountBtn" type="button" aria-label="로그인 · 가족 공유 체험">
           <span id="acctFace" aria-hidden="true">
@@ -2493,7 +2493,7 @@
   <p class="sheet-sub" id="setSheetSub">이름과 태어난 날을 넣으면 생후 일수(D+)와 개월 수를 계산해 드려요.</p>
 
   <span class="sheet-label">앱 이름 (헤더 · 브라우저 탭)</span>
-  <input type="text" id="setAppTitle" maxlength="24" placeholder="예: 육아 기록장" style="margin-bottom:10px;">
+  <input type="text" id="setAppTitle" maxlength="24" placeholder="예: 자람노트" style="margin-bottom:10px;">
 
   <span class="sheet-label">아이 이름</span>
   <input type="text" id="setName" maxlength="20" placeholder="예: 우리 아기" style="margin-bottom:10px;">
@@ -2741,11 +2741,19 @@
 
   /* ---------- 앱 이름 (헤더 · 브라우저 탭 · 홈 화면 이름) ---------- */
   const APP_TITLE_KEY = 'baby:appTitle';
-  const DEFAULT_APP_TITLE = '육아 기록장';
+  const DEFAULT_APP_TITLE = '자람노트';
+  // 예전 버전의 기본 이름들 — 저장돼 있으면 새 기본 이름(자람노트)으로 자연스럽게 바꿔 줍니다.
+  // 연필/설정에서 직접 지은 다른 이름은 그대로 둡니다.
+  const LEGACY_APP_TITLES = ['육아 기록장', '이찬이 육아 수첩', '이찬이 육아 기록장', '우리 아기 육아 기록장'];
   function readAppTitle() {
     try {
       const v = (localStorage.getItem(APP_TITLE_KEY) || '').trim().replace(/\s+/g, ' ').slice(0, 24);
-      return v || '';
+      if (!v) return '';
+      if (LEGACY_APP_TITLES.some(old => old.replace(/\s+/g, ' ') === v)) {
+        try { localStorage.setItem(APP_TITLE_KEY, DEFAULT_APP_TITLE); } catch (e) {}
+        return DEFAULT_APP_TITLE;
+      }
+      return v;
     } catch (e) { return ''; }
   }
   let SAVED_APP_TITLE = readAppTitle() || DEFAULT_APP_TITLE;
@@ -2754,7 +2762,7 @@
   const BASE_MANIFEST = {
     name: DEFAULT_APP_TITLE,
     short_name: DEFAULT_APP_TITLE,
-    description: '이유식·분유·기저귀 기록부터 예방접종과 건강검진 일정, 성장 곡선, 첫 순간까지 한곳에 남기는 육아 기록장',
+    description: '아이가 자라는 걸 적는 수첩, 자람노트. 이유식·분유·수면·기저귀 기록부터 예방접종과 건강검진 일정, 성장 곡선, 첫 순간까지 한곳에 남기는 육아 기록 앱입니다.',
     lang: 'ko',
     dir: 'ltr',
     start_url: './',
