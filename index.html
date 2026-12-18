@@ -1618,7 +1618,19 @@
   }
   .mic-hint.warn { color: var(--accent-ink); }
 
-  #voiceText { min-height: 58px; margin-bottom: 8px; }
+  #voiceText { min-height: 58px; margin-bottom: 6px; }
+  /* 아이폰 사파리 연속 입력 안내 — 입력칸 바로 아래에서 눈에 띄게 */
+  .voice-kbd-tip {
+    margin: 0 0 8px;
+    padding: 7px 10px;
+    border-radius: 11px;
+    background: var(--grow-bg);
+    color: var(--grow-ink);
+    font-size: 11.5px;
+    line-height: 1.55;
+    word-break: keep-all;
+  }
+  .voice-kbd-tip b { font-weight: 800; }
   .voice-ex { gap: 6px; }
   .voice-ex .chip { font-size: 12px; padding: 5px 10px; font-weight: 600; }
 
@@ -2515,6 +2527,7 @@
 
   <span class="sheet-label">말한 내용 · 직접 적어도 돼요</span>
   <textarea id="voiceText" rows="2" placeholder="예: 아까 3시에 분유 200 먹었어" aria-label="음성으로 말한 내용 또는 직접 적은 문장"></textarea>
+  <p class="voice-kbd-tip" id="voiceKbdTip">💡 <b>아이폰 사파리</b>에서는 두 번째 마이크가 안 들릴 때가 있어요(브라우저 버그). 이어서 말할 땐 <b>이 글상자를 눌러 키보드 오른쪽 아래 🎤 받아쓰기</b>로 말하면 바로 돼요.</p>
 
   <div class="chips voice-ex" id="voiceExamples"></div>
 
@@ -5204,7 +5217,30 @@
         });
       });
     });
-    return out;
+
+    // 숫자·시간·종류 신호가 없는 불완전한 조각은 단독 항목으로 두지 않고 이웃 항목의 메모로 붙입니다.
+    const hasSignal = t => /\d/.test(t) || new RegExp(VOICE_TIME_SRC).test(t) || !!findFirstTypeWord(t);
+    const timeOnly = t => t.replace(new RegExp(VOICE_TIME_SRC, 'g'), '').replace(/[\s,，\/]/g, '') === '';
+    const joined = [];
+    out.forEach(p => {
+      if (hasSignal(p)) joined.push(p);
+      else if (joined.length) joined[joined.length - 1] += ' ' + p;
+      else joined.push(p); // 맨 앞 조각이면 다음 신호 조각에 붙일 때까지 잠시 둡니다.
+    });
+    while (joined.length >= 2 && !hasSignal(joined[0])) {
+      joined[1] = joined[0] + ' ' + joined[1];
+      joined.shift();
+    }
+    // 시간만 있는 조각("오후 3시")은 뒤 조각("150g")에 붙여 한 항목으로 되돌립니다.
+    const clauses = [];
+    for (let i = 0; i < joined.length; i++) {
+      if (timeOnly(joined[i]) && i + 1 < joined.length && !timeOnly(joined[i + 1])) {
+        joined[i + 1] = joined[i] + ' ' + joined[i + 1];
+        continue;
+      }
+      clauses.push(joined[i]);
+    }
+    return clauses;
   }
 
   // 절 하나에서 시간·종류·양·메모를 읽습니다. (데모용 규칙 파서)
@@ -5281,10 +5317,16 @@
       work = work.replace(amountMatch[0], ' ');
     }
 
-    // 종류를 빠뜨리고 "오전 5시 240"처럼 말한 경우: ml 맥락(시간·여러 항목·ml 단위)이면 분유로 추정합니다.
-    if (!out.type && rawAmount && (rawAmount.unit === 'ml' || !rawAmount.unit) && (out.hasTime || relative || opts.inMulti)) {
-      out.type = 'milk';
-      out.inferredType = true;
+    // 종류를 빠뜨리고 "오전 5시 240"·"오후 3시 150g"처럼 말한 경우: 단위·맥락으로 종류를 추정합니다.
+    //   ml 또는 단위 없음 → 분유, g(그램) → 이유식
+    if (!out.type && rawAmount && (out.hasTime || relative || opts.inMulti)) {
+      if (rawAmount.unit === 'g') {
+        out.type = 'meal';
+        out.inferredType = true;
+      } else if (rawAmount.unit === 'ml' || !rawAmount.unit) {
+        out.type = 'milk';
+        out.inferredType = true;
+      }
     }
     if (!out.type) out.missing.push('type');
 
@@ -5592,7 +5634,7 @@
       if (voiceAllValid()) {
         setMicHint(`이렇게 들었어요: “${heard}” 아래에서 확인하고 기록하기를 눌러 주세요.`, false);
       } else if (vItems.length >= 2) {
-        setMicHint(`이렇게 들었어요: “${heard}” 아래에서 빠진 항목의 종류·상태를 골라 주세요.`, true);
+        setMicHint(`이렇게 들었어요: “${heard}” 아래에서 빠진 항목을 고치거나, 그대로 눌러 완성된 항목만 기록해도 돼요.`, true);
       } else {
         setMicHint(`이렇게 들었어요: “${heard}” 종류를 못 읽었어요. 아래 종류에서 골라 주세요. 문장은 위에 그대로 남겨 뒀어요.`, true);
       }
@@ -5673,13 +5715,30 @@
 
   function updateVoiceMultiSummary() {
     const n = vItems.length;
-    const badCount = vItems.filter(it => !voiceItemValid(it)).length;
-    voiceSaveEl.textContent = `${n}건 한꺼번에 기록하기`;
-    voiceSaveEl.disabled = n === 0 || badCount > 0;
+    const badIdx = [];
+    vItems.forEach((it, i) => { if (!voiceItemValid(it)) badIdx.push(i); });
+    const badCount = badIdx.length;
+    const validCount = n - badCount;
+    // 미완성 항목이 있어도 완성된 항목이 하나라도 있으면 저장 버튼을 잠그지 않습니다.
+    // (누르면 완성된 항목만 저장하고 미완성 항목은 건너뜁니다.)
+    voiceSaveEl.disabled = validCount === 0;
+    voiceSaveEl.textContent = badCount > 0 && validCount > 0
+      ? `${validCount}건 기록하기 (${badCount}건 미완성 제외)`
+      : `${n}건 한꺼번에 기록하기`;
     voiceBadgeEl.classList.toggle('miss', badCount > 0);
-    if (badCount > 0) {
+    if (badCount > 0 && validCount > 0) {
+      const where = badIdx.map(i => `${i + 1}번째`).join('·');
+      const lacks = [];
+      badIdx.forEach(i => {
+        const need = vItems[i].type ? '기저귀 상태' : '종류';
+        if (lacks.indexOf(need) < 0) lacks.push(need);
+      });
+      voiceBadgeEl.textContent = `${n}건 · ${badCount}건 미완성`;
+      voiceHintEl.textContent = `${where} 항목의 ${lacks.join('·')}가 비어 있어요. 고치면 함께 저장되고, 그대로 누르면 완성된 ${validCount}건만 저장돼요.`;
+    } else if (badCount > 0) {
+      const where = badIdx.map(i => `${i + 1}번째`).join('·');
       voiceBadgeEl.textContent = `${n}건 · ${badCount}건 확인 필요`;
-      voiceHintEl.textContent = '종류나 기저귀 상태를 골라 주세요. ×를 누르면 그 항목을 뺄 수 있어요.';
+      voiceHintEl.textContent = `${where} 항목의 종류나 기저귀 상태를 골라 주세요. ×를 누르면 그 항목을 뺄 수 있어요.`;
     } else {
       voiceBadgeEl.textContent = `${n}건 읽었어요`;
       voiceHintEl.textContent = '필요하면 고치거나 ×로 빼고, 한꺼번에 기록해 보세요.';
@@ -5858,7 +5917,8 @@
       updateVoiceMultiSummary();
     } else if (f === 'type') {
       const next = e.target.value || null;
-      if (it.type !== next) it.amount = ''; // 종류를 바꾸면 양·상태는 새 종류에 맞게 비웁니다.
+      // 종류를 바꾸면 양·상태는 새 종류에 맞게 비웁니다. (원래 종류를 몰랐을 때는 읽어 둔 양을 살립니다.)
+      if (it.type !== next && (it.type || next === 'diaper')) it.amount = '';
       it.type = next;
       renderVoiceList();
       updateVoiceMultiSummary();
@@ -5896,13 +5956,20 @@
   voiceSaveEl.addEventListener('click', () => {
     const multi = vItems.length >= 2;
     let items;
+    let skippedIncomplete = 0;
     if (multi) {
-      items = vItems.map(it => ({
-        time: it.time || nowTimeStr(),
-        type: it.type,
-        amount: (it.amount || '').trim(),
-        note: (it.note || '').trim()
-      }));
+      // 미완성 항목은 건너뛰고 완성된 항목만 저장합니다.
+      items = [];
+      vItems.forEach(it => {
+        if (!voiceItemValid(it)) { skippedIncomplete++; return; }
+        items.push({
+          time: it.time || nowTimeStr(),
+          type: it.type,
+          amount: (it.amount || '').trim(),
+          note: (it.note || '').trim()
+        });
+      });
+      if (!items.length) { toast('미완성 항목만 있어요. 종류나 기저귀 상태를 골라 주세요'); return; }
     } else {
       const type = vState.type;
       const time = document.getElementById('vTime').value || nowTimeStr();
@@ -5948,7 +6015,12 @@
     render();
     if (currentTab === 'month') renderMonth();
     if (multi) {
-      toast(skipped ? `${saved.length}건 저장 · 중복 ${skipped}건은 건너뛰었어요` : `${saved.length}건을 한꺼번에 저장했어요`);
+      const skippedParts = [];
+      if (skipped) skippedParts.push(`중복 ${skipped}건`);
+      if (skippedIncomplete) skippedParts.push(`미완성 ${skippedIncomplete}건`);
+      toast(skippedParts.length
+        ? `${saved.length}건 저장 · ${skippedParts.join(' · ')}은 건너뛰었어요`
+        : `${saved.length}건을 한꺼번에 저장했어요`);
     } else {
       toast(`${NAMES[saved[0].it.type]} 기록을 저장했어요`);
     }
