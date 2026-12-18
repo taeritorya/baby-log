@@ -4660,12 +4660,199 @@
   const micHintEl = document.getElementById('voiceMicHint');
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
+  const MIC_IDLE = '마이크를 누르고 말해 보세요. (한국어)';
+  const MIC_LISTENING = '듣고 있어요… 말을 마치면 자동으로 멈춰요.';
+  const MIC_STOPPED = '듣기를 멈췄어요. 마이크를 다시 누르면 새로 들을 수 있어요.';
+  const MIC_NO_SPEECH = '아무 말도 못 들었어요. 마이크를 다시 누르거나 아래에 문장을 적어 주세요.';
+  const MIC_NO_RESPONSE = '마이크가 응답하지 않아요. 다시 눌러 보거나 아래에 문장을 적어 주세요.';
+
   let vState = { time: '', type: null, amount: '', note: '' };
   let vParsed = null;
-  let recog = null;
+  let recog = null;        // 지금 살아 있는 인식기 — 한 번 쓰고 나면 반드시 버립니다.
   let listening = false;
   let micWatchdog = null;
   let micHeard = false;
+  let micSession = 0;      // 마이크를 누를 때마다 +1. 늦게 도착한 예전 콜백을 버리는 표입니다.
+  let micFinalText = '';   // 이번 시도에서 확정(final)된 문장
+  let micInterimText = ''; // 이번 시도에서 아직 확정되지 않은(interim) 문장
+  let voiceTextOwned = false; // 사용자가 직접 고친 문장이면 마이크 결과로 덮지 않습니다.
+  let lastVoiceSave = { sig: '', at: 0 };
+
+  function setMicHint(text, warn) {
+    if (!micHintEl) return;
+    micHintEl.textContent = text;
+    micHintEl.classList.toggle('warn', !!warn);
+  }
+
+  function paintMic(on) {
+    micBtn.classList.toggle('listening', !!on);
+    micBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  /* iOS Safari는 한 번 쓴 SpeechRecognition 인스턴스를 다시 start() 하면
+     예외 없이 조용히 아무 일도 하지 않습니다. 게다가 예전 인스턴스의 onend/onerror 는
+     늦게 도착해 새 시도의 상태(listening·watchdog)를 망칩니다.
+     그래서 버릴 때는 핸들러를 먼저 떼고 abort() 하고, 새 시도마다 새 인스턴스를 만듭니다. */
+  function dropRecog() {
+    const r = recog;
+    recog = null;
+    if (!r) return;
+    r.onstart = null;
+    r.onresult = null;
+    r.onerror = null;
+    r.onend = null;
+    r.onaudiostart = null;
+    r.onaudioend = null;
+    r.onspeechstart = null;
+    r.onspeechend = null;
+    try { r.abort(); } catch (e) {}
+  }
+
+  // 듣기 상태를 확실히 풀어 놓습니다. 세션 번호를 올려 예전 인스턴스의 콜백은 모두 무효가 됩니다.
+  function stopMic(hint, warn) {
+    micSession++;
+    clearTimeout(micWatchdog);
+    micWatchdog = null;
+    listening = false;
+    micHeard = false;
+    micFinalText = '';
+    micInterimText = '';
+    paintMic(false);
+    dropRecog();
+    if (SpeechRec) setMicHint(hint || MIC_IDLE, warn);
+  }
+
+  // 마이크로 들은 문장을 입력창에 넣습니다. (사용자가 직접 고친 문장은 건드리지 않습니다.)
+  function writeVoiceText(text) {
+    if (voiceTextOwned && voiceTextEl.value.trim()) return;
+    voiceTextEl.value = text;
+    voiceTextOwned = false;
+    parseVoiceNow();
+  }
+
+  function startMic() {
+    stopMic(MIC_IDLE, false);
+    const session = ++micSession;
+    micHeard = false;
+    micFinalText = '';
+    micInterimText = '';
+    voiceTextOwned = false;
+
+    let r;
+    try {
+      r = new SpeechRec(); // 눌렀을 때마다 새 인스턴스 (iOS에서 재사용이 실패하는 지점)
+    } catch (e) {
+      setMicHint('마이크를 켜지 못했어요. 아래에 문장을 적어 주세요.', true);
+      return;
+    }
+    recog = r;
+    r.lang = 'ko-KR';
+    r.interimResults = true;
+    r.continuous = false;
+    r.maxAlternatives = 1;
+    const alive = () => session === micSession && recog === r;
+
+    r.onstart = () => {
+      if (!alive()) return;
+      micHeard = true;
+      listening = true;
+      paintMic(true);
+      setMicHint(MIC_LISTENING, false);
+    };
+
+    r.onresult = ev => {
+      if (!alive()) return;
+      micHeard = true;
+      let fin = '';
+      let interim = '';
+      const results = (ev && ev.results) || [];
+      for (let i = 0; i < results.length; i++) {
+        const res = results[i];
+        const alt = res && res[0] ? res[0] : null;
+        const txt = alt && alt.transcript ? alt.transcript : '';
+        if (res && res.isFinal) fin += txt;
+        else interim += txt;
+      }
+      micFinalText = fin.trim();
+      micInterimText = interim.trim();
+      const heard = (micFinalText + ' ' + micInterimText).trim();
+      if (!heard) return;
+      writeVoiceText(heard);
+      setMicHint(`듣고 있어요… 지금까지 “${heard}”`, false);
+      if (micFinalText) {
+        setMicHint(`이렇게 들었어요: “${heard}” 아래에서 확인하고 기록하기를 눌러 주세요.`, false);
+      }
+    };
+
+    r.onerror = ev => {
+      if (!alive()) return;
+      const err = (ev && ev.error) || '';
+      const heard = (micFinalText + ' ' + micInterimText).trim();
+      // 우리가 멈춰서 생긴 abort 는 상태만 조용히 풀면 됩니다.
+      if (err === 'aborted') {
+        stopMic(MIC_STOPPED, false);
+        return;
+      }
+      if (err === 'no-speech') {
+        stopMic(heard ? `이렇게 들었어요: “${heard}” 확인하고 기록하기를 눌러 주세요.` : MIC_NO_SPEECH, !heard);
+        return;
+      }
+      if (err === 'not-allowed' || err === 'service-not-allowed') {
+        stopMic('마이크 권한이 막혀 있어요. 브라우저에서 마이크를 허용하거나 아래에 문장을 적어 주세요.', true);
+        return;
+      }
+      if (err === 'audio-capture') {
+        stopMic('마이크를 찾지 못했어요. 아래에 문장을 적어 주세요.', true);
+        return;
+      }
+      if (err === 'network') {
+        stopMic('음성 인식 서버에 닿지 못했어요. 잠시 뒤 다시 누르거나 아래에 문장을 적어 주세요.', true);
+        return;
+      }
+      stopMic('마이크 인식을 켜지 못했어요(환경에 따라 안 될 수 있어요). 아래에 문장을 적어 주세요.', true);
+    };
+
+    /* iOS Safari는 마지막 결과를 isFinal로 주지 않고 끝나는 일이 흔합니다.
+       그래서 확정 전 문장(interim)이라도 있으면 입력창에 그대로 남기고 파싱해
+       확인·기록 단계로 이어지게 합니다. 들은 게 없을 때만 안내를 띄웁니다. */
+    r.onend = () => {
+      if (!alive()) return;
+      const heard = (micFinalText + ' ' + micInterimText).trim();
+      clearTimeout(micWatchdog);
+      micWatchdog = null;
+      listening = false;
+      micHeard = false;
+      paintMic(false);
+      micSession++;
+      dropRecog();
+      if (!heard) {
+        setMicHint(MIC_NO_SPEECH, true);
+        return;
+      }
+      writeVoiceText(heard);
+      if (vParsed && vParsed.type) {
+        setMicHint(`이렇게 들었어요: “${heard}” 아래에서 확인하고 기록하기를 눌러 주세요.`, false);
+      } else {
+        setMicHint(`이렇게 들었어요: “${heard}” 종류를 못 읽었어요. 아래 종류에서 골라 주세요. 문장은 위에 그대로 남겨 뒀어요.`, true);
+      }
+    };
+
+    try {
+      r.start(); // 반드시 탭 처리 중(사용자 제스처 안)에 호출해야 iOS에서 동작합니다.
+    } catch (e) {
+      stopMic('마이크를 켜지 못했어요. 아래에 문장을 적어 주세요.', true);
+      return;
+    }
+    listening = true;
+    paintMic(true);
+    setMicHint(MIC_LISTENING, false);
+    clearTimeout(micWatchdog);
+    micWatchdog = setTimeout(() => {
+      // 권한 창을 띄우는 동안 걸릴 수 있으니 넉넉히 기다립니다.
+      if (session !== micSession || micHeard) return;
+      stopMic(MIC_NO_RESPONSE, true);
+    }, 10000);
+  }
 
   function syncVoicePreview() {
     const isDiaper = vState.type === 'diaper';
@@ -4689,7 +4876,7 @@
       voiceHintEl.textContent = '예시를 눌러 보거나, 말한 문장을 직접 적어 보세요.';
     } else if (!vState.type) {
       voiceBadgeEl.textContent = '종류를 못 읽었어요';
-      voiceHintEl.textContent = '종류를 못 알아들었어요. 아래 종류에서 골라 주세요.';
+      voiceHintEl.textContent = '종류를 못 알아들었어요. 문장은 위에 그대로 두었으니 종류에서 골라 주세요.';
     } else if (isDiaper && !vState.amount) {
       voiceBadgeEl.textContent = '상태만 고르면 돼요';
       voiceHintEl.textContent = '소변·대변 중에 골라 주세요.';
@@ -4718,20 +4905,22 @@
   }
 
   function openVoiceSheet() {
+    stopMic(MIC_IDLE, false); // 앞서 남아 있을 인식기·타이머부터 정리합니다.
     document.getElementById('voiceSub').innerHTML =
       '말하거나 문장을 적으면 시간·종류·양을 나눠 담아요. <b>' + escapeHtml(formatDateLabel(currentDate)) + '</b> 기록에 저장됩니다.';
     voiceTextEl.value = '';
+    voiceTextOwned = false;
     vParsed = null;
     vState = { time: nowTimeStr(), type: null, amount: '', note: '' };
+    lastVoiceSave = { sig: '', at: 0 };
     if (SpeechRec) {
       micBtn.disabled = false;
-      micBtn.classList.remove('listening');
-      micHintEl.classList.remove('warn');
-      micHintEl.textContent = '마이크를 누르고 말해 보세요. (한국어)';
+      paintMic(false);
+      setMicHint(MIC_IDLE, false);
     } else {
       micBtn.disabled = true;
-      micHintEl.classList.add('warn');
-      micHintEl.textContent = '이 브라우저에서는 마이크 인식을 지원하지 않아요(아이폰 홈화면 앱 등). 아래에 문장을 적어 주세요.';
+      paintMic(false);
+      setMicHint('이 브라우저에서는 마이크 인식을 지원하지 않아요(아이폰 홈화면 앱 등). 아래에 문장을 적어 주세요.', true);
     }
     syncVoicePreview();
     openSheetNow(voiceSheetEl, voiceBackdropEl);
@@ -4739,11 +4928,7 @@
   }
 
   function closeVoiceSheet() {
-    if (recog) { try { recog.abort(); } catch (e) {} }
-    listening = false;
-    micHeard = false;
-    clearTimeout(micWatchdog);
-    micBtn.classList.remove('listening');
+    stopMic(MIC_IDLE, false);
     closeSheetNow(voiceSheetEl, voiceBackdropEl);
   }
 
@@ -4751,7 +4936,10 @@
   document.getElementById('voiceClose').addEventListener('click', closeVoiceSheet);
   document.getElementById('voiceCancel').addEventListener('click', closeVoiceSheet);
   voiceBackdropEl.addEventListener('click', closeVoiceSheet);
-  voiceTextEl.addEventListener('input', parseVoiceNow);
+  voiceTextEl.addEventListener('input', () => {
+    voiceTextOwned = true; // 직접 고친 문장 — 마이크 결과로 덮어쓰지 않습니다.
+    parseVoiceNow();
+  });
 
   document.getElementById('voiceExamples').innerHTML = VOICE_EXAMPLES.map(ex =>
     `<button class="chip" type="button" data-ex="${escapeHtml(ex)}">${escapeHtml(ex)}</button>`
@@ -4761,6 +4949,7 @@
     if (!btn) return;
     document.querySelectorAll('#voiceExamples .chip').forEach(c => c.classList.toggle('selected', c === btn));
     voiceTextEl.value = btn.dataset.ex;
+    voiceTextOwned = true;
     parseVoiceNow();
   });
 
@@ -4801,10 +4990,15 @@
       ? vState.amount
       : (document.getElementById('vAmount').value.trim() || vState.amount);
     const note = document.getElementById('vNote').value.trim();
+    // 버튼을 두 번 눌러도 같은 기록이 두 번 남지 않게 합니다.
+    const sig = [currentDate, time, type, amount, note].join('|');
+    const stampNow = Date.now();
+    if (lastVoiceSave.sig === sig && stampNow - lastVoiceSave.at < 1500) return;
     const entry = { date: currentDate, time: time, type: type, amount: amount, note: note };
     const key = `log:${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     try { localStorage.setItem(key, JSON.stringify(entry)); }
     catch (e) { toast('이 브라우저에 저장하지 못했어요'); return; }
+    lastVoiceSave = { sig: sig, at: stampNow };
     closeVoiceSheet();
     render();
     if (currentTab === 'month') renderMonth();
@@ -4813,81 +5007,8 @@
 
   micBtn.addEventListener('click', () => {
     if (!SpeechRec) return;
-    if (listening) {
-      try { recog.stop(); } catch (e) {}
-      listening = false;
-      clearTimeout(micWatchdog);
-      micBtn.classList.remove('listening');
-      micHintEl.classList.remove('warn');
-      micHintEl.textContent = '듣기를 멈췄어요. 마이크를 다시 누르면 이어서 들을 수 있어요.';
-      return;
-    }
-    try {
-      recog = new SpeechRec();
-      recog.lang = 'ko-KR';
-      recog.interimResults = true;
-      recog.continuous = false;
-      recog.maxAlternatives = 1;
-      micHeard = false;
-      recog.onstart = () => {
-        micHeard = true;
-        listening = true;
-        micBtn.classList.add('listening');
-        micHintEl.classList.remove('warn');
-        micHintEl.textContent = '듣고 있어요… 말을 마치면 자동으로 멈춰요.';
-      };
-      recog.onresult = e => {
-        micHeard = true;
-        let txt = '';
-        for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
-        txt = txt.trim();
-        if (!txt) return;
-        voiceTextEl.value = txt;
-        parseVoiceNow();
-        const last = e.results[e.results.length - 1];
-        if (last && last.isFinal) {
-          micHintEl.classList.remove('warn');
-          micHintEl.textContent = `이렇게 들었어요: “${txt}”`;
-        }
-      };
-      recog.onerror = ev => {
-        listening = false;
-        clearTimeout(micWatchdog);
-        micBtn.classList.remove('listening');
-        micHintEl.classList.add('warn');
-        if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) {
-          micHintEl.textContent = '마이크 권한이 막혀 있어요. 브라우저에서 마이크를 허용하거나 아래에 문장을 적어 주세요.';
-        } else {
-          micHintEl.textContent = '마이크 인식을 켜지 못했어요(환경에 따라 안 될 수 있어요). 아래에 문장을 적어 주세요.';
-        }
-      };
-      recog.onend = () => {
-        listening = false;
-        clearTimeout(micWatchdog);
-        micBtn.classList.remove('listening');
-      };
-      recog.start();
-      // 바로 반응이 보이게 하고, 5초 동안 아무 응답이 없으면 안내로 바꿉니다.
-      listening = true;
-      micBtn.classList.add('listening');
-      micHintEl.classList.remove('warn');
-      micHintEl.textContent = '듣고 있어요… 말을 마치면 자동으로 멈춰요.';
-      clearTimeout(micWatchdog);
-      micWatchdog = setTimeout(() => {
-        if (micHeard) return;
-        listening = false;
-        micBtn.classList.remove('listening');
-        micHintEl.classList.add('warn');
-        micHintEl.textContent = '마이크가 응답하지 않아요. 브라우저에서 마이크를 허용했는지 확인하거나 아래에 문장을 적어 주세요.';
-        try { recog.abort(); } catch (e) {}
-      }, 5000);
-    } catch (e) {
-      listening = false;
-      clearTimeout(micWatchdog);
-      micBtn.classList.remove('listening');
-      micHintEl.classList.add('warn');
-      micHintEl.textContent = '마이크를 켜지 못했어요. 아래에 문장을 적어 주세요.';
-    }
+    if (listening) { stopMic(MIC_STOPPED, false); return; }
+    startMic();
   });
 
   /* ================= 👤 로그인 · 가족 공유 (체험) ================= */
