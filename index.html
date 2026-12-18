@@ -5361,15 +5361,16 @@
   const MIC_LISTENING = '듣고 있어요… 말을 마치면 자동으로 멈춰요.';
   const MIC_STOPPED = '듣기를 멈췄어요. 마이크를 다시 누르면 새로 들을 수 있어요.';
   const MIC_NO_SPEECH = '아무 말도 못 들었어요. 마이크를 다시 누르거나 아래에 문장을 적어 주세요.';
-  const MIC_NO_RESPONSE = '마이크가 응답하지 않아요. 다시 눌러 보거나 아래에 문장을 적어 주세요.';
+  const MIC_NO_RESPONSE = '마이크가 반응하지 않아요. 다시 누르거나 아래 입력칸을 눌러 아이폰 키보드 마이크(받아쓰기)로 말씀해 보세요.';
 
   let vState = { time: '', type: null, amount: '', note: '' };
   let vItems = [];             // 한 문장에서 읽은 여러 기록 (2개 이상이면 카드 목록으로 보여 줌)
   let vParsed = null;
   let recog = null;        // 지금 살아 있는 인식기 — 한 번 쓰고 나면 반드시 버립니다.
   let listening = false;
-  let micWatchdog = null;
-  let micHeard = false;
+  let micWatchdog = null;       // onstart 조차 오지 않을 때(권한 창 등) 대비
+  let micResultWatchdog = null; // onstart 는 왔는데 결과가 안 올 때 대비
+  let micHeard = false;         // 실제 소리/결과가 들어왔는지 (onresult·onspeechstart 에서만 true)
   let micSession = 0;      // 마이크를 누를 때마다 +1. 늦게 도착한 예전 콜백을 버리는 표입니다.
   let micFinalText = '';   // 이번 시도에서 확정(final)된 문장
   let micInterimText = ''; // 이번 시도에서 아직 확정되지 않은(interim) 문장
@@ -5388,12 +5389,12 @@
   }
 
   /* iOS Safari는 한 번 쓴 SpeechRecognition 인스턴스를 다시 start() 하면
-     예외 없이 조용히 아무 일도 하지 않습니다. 게다가 예전 인스턴스의 onend/onerror 는
-     늦게 도착해 새 시도의 상태(listening·watchdog)를 망칩니다.
-     그래서 버릴 때는 핸들러를 먼저 떼고 abort() 하고, 새 시도마다 새 인스턴스를 만듭니다. */
-  function dropRecog() {
-    const r = recog;
-    recog = null;
+     예외 없이 조용히 아무 일도 하지 않습니다. 게다가 이미 끝난(onend/onerror) 인식기에
+     abort() 를 부르면 내부 오디오 세션이 꼬여, 다음 start() 가 onstart 만 오고 실제
+     음성(onresult)이 전혀 들어오지 않는 상태가 됩니다(2회차부터 무반응).
+     그래서 ① 버릴 때는 핸들러만 때고 ② stop()/abort() 는 아직 듣는 중인 인스턴스에만
+     부르며 ③ 새 시도마다 새 인스턴스를 만듭니다. */
+  function detachRecog(r) {
     if (!r) return;
     r.onstart = null;
     r.onresult = null;
@@ -5403,21 +5404,53 @@
     r.onaudioend = null;
     r.onspeechstart = null;
     r.onspeechend = null;
-    try { r.abort(); } catch (e) {}
+  }
+
+  // 끝난 인스턴스를 목록에서 빼고 핸들러만 뗍니다. (stop/abort 를 부르지 않음)
+  function releaseRecog(r) {
+    detachRecog(r);
+    if (r && recog === r) recog = null;
+  }
+
+  function clearMicTimers() {
+    clearTimeout(micWatchdog);
+    micWatchdog = null;
+    clearTimeout(micResultWatchdog);
+    micResultWatchdog = null;
+  }
+
+  /* 지금 살아 있는 인식기를 버립니다.
+     - 듣는 중(wasListening)일 때만 stop()/abort() 로 끝냅니다.
+     - onend/onerror 로 이미 끝난 인스턴스에는 절대 부르지 않습니다. */
+  function dropRecog(hard, wasListening) {
+    const r = recog;
+    recog = null;
+    if (!r) return;
+    detachRecog(r);
+    if (!wasListening) return;
+    try {
+      if (hard) r.abort();
+      else r.stop();
+    } catch (e) {}
   }
 
   // 듣기 상태를 확실히 풀어 놓습니다. 세션 번호를 올려 예전 인스턴스의 콜백은 모두 무효가 됩니다.
-  function stopMic(hint, warn) {
+  function stopMic(hint, warn, hard) {
+    const wasListening = listening;
     micSession++;
-    clearTimeout(micWatchdog);
-    micWatchdog = null;
+    clearMicTimers();
     listening = false;
     micHeard = false;
     micFinalText = '';
     micInterimText = '';
     paintMic(false);
-    dropRecog();
+    dropRecog(hard, wasListening);
     if (SpeechRec) setMicHint(hint || MIC_IDLE, warn);
+  }
+
+  // 무응답 안내 뒤에는 아래 입력칸으로 이어 줍니다(아이폰 키보드 마이크로 말할 수 있게).
+  function focusVoiceInput() {
+    try { voiceTextEl.focus({ preventScroll: true }); } catch (e) {}
   }
 
   // 마이크로 들은 문장을 입력창에 넣습니다. (사용자가 직접 고친 문장은 건드리지 않습니다.)
@@ -5450,17 +5483,39 @@
     r.maxAlternatives = 1;
     const alive = () => session === micSession && recog === r;
 
+    // onstart 는 왔는데 실제 문장(onresult)이 6~8초간 전혀 없으면 무한 모션을 멈춥니다.
+    const armResultWatchdog = () => {
+      clearTimeout(micResultWatchdog);
+      micResultWatchdog = setTimeout(() => {
+        if (session !== micSession || !listening) return;
+        if (micFinalText || micInterimText) return;
+        stopMic(MIC_NO_RESPONSE, true);
+        focusVoiceInput();
+      }, 7000);
+    };
+
     r.onstart = () => {
       if (!alive()) return;
-      micHeard = true;
+      // onstart 는 '마이크가 열렸다'는 뜻일 뿐, 소리가 들어온다는 뜻은 아닙니다.
+      // (iOS에서 무반응일 때도 onstart 만 오고 끝나는 경우가 있습니다.)
       listening = true;
       paintMic(true);
       setMicHint(MIC_LISTENING, false);
+      if (!micFinalText && !micInterimText) armResultWatchdog();
+    };
+
+    r.onspeechstart = () => {
+      if (!alive()) return;
+      micHeard = true; // 소리는 들어오고 있음 — 결과가 늦게 올 수 있습니다.
+      clearTimeout(micResultWatchdog);
+      micResultWatchdog = null;
     };
 
     r.onresult = ev => {
       if (!alive()) return;
       micHeard = true;
+      clearTimeout(micResultWatchdog);
+      micResultWatchdog = null;
       let fin = '';
       let interim = '';
       const results = (ev && ev.results) || [];
@@ -5486,6 +5541,8 @@
       if (!alive()) return;
       const err = (ev && ev.error) || '';
       const heard = (micFinalText + ' ' + micInterimText).trim();
+      // 이미 끝난 인식기를 stopMic 이 건드리지 않도록 듣기 상태를 먼저 내립니다.
+      listening = false;
       // 우리가 멈춰서 생긴 abort 는 상태만 조용히 풀면 됩니다.
       if (err === 'aborted') {
         stopMic(MIC_STOPPED, false);
@@ -5516,15 +5573,19 @@
     r.onend = () => {
       if (!alive()) return;
       const heard = (micFinalText + ' ' + micInterimText).trim();
-      clearTimeout(micWatchdog);
-      micWatchdog = null;
+      const hadAudio = micHeard; // onresult·onspeechstart 가 한 번이라도 왔는지
+      clearMicTimers();
       listening = false;
       micHeard = false;
+      micFinalText = '';
+      micInterimText = '';
       paintMic(false);
-      micSession++;
-      dropRecog();
+      micSession++;         // 이 인스턴스의 늦은 콜백은 모두 무효
+      releaseRecog(r);      // 이미 onend 로 끝난 인식기 — abort() 를 부르지 않습니다.
       if (!heard) {
-        setMicHint(MIC_NO_SPEECH, true);
+        // 소리는 들어오지 않았으면 무반응 안내 + 입력칸으로 이어 줍니다.
+        setMicHint(hadAudio ? MIC_NO_SPEECH : MIC_NO_RESPONSE, true);
+        if (!hadAudio) focusVoiceInput();
         return;
       }
       writeVoiceText(heard);
@@ -5546,11 +5607,13 @@
     listening = true;
     paintMic(true);
     setMicHint(MIC_LISTENING, false);
-    clearTimeout(micWatchdog);
+    clearMicTimers();
+    // onstart 조차 오지 않는 경우(권한 창을 띄우는 중) — 넉넉히 10초 기다립니다.
     micWatchdog = setTimeout(() => {
-      // 권한 창을 띄우는 동안 걸릴 수 있으니 넉넉히 기다립니다.
-      if (session !== micSession || micHeard) return;
+      if (session !== micSession || !listening) return;
+      if (micFinalText || micInterimText) return;
       stopMic(MIC_NO_RESPONSE, true);
+      focusVoiceInput();
     }, 10000);
   }
 
@@ -5694,7 +5757,7 @@
   }
 
   function openVoiceSheet() {
-    stopMic(MIC_IDLE, false); // 앞서 남아 있을 인식기·타이머부터 정리합니다.
+    stopMic(MIC_IDLE, false, true); // 앞서 남아 있을 인식기·타이머부터 정리합니다(듣는 중이면 즉시 종료).
     document.getElementById('voiceSub').innerHTML =
       '한 번에 여러 개를 이어 말해도(예: 분유 240하고 이유식 150) 나눠 담아요. <b>' + escapeHtml(formatDateLabel(currentDate)) + '</b> 기록에 저장됩니다.';
     voiceTextEl.value = '';
@@ -5718,7 +5781,7 @@
   }
 
   function closeVoiceSheet() {
-    stopMic(MIC_IDLE, false);
+    stopMic(MIC_IDLE, false, true); // 듣는 중에 닫아도 오디오 세션을 곧바로 놓아 줍니다.
     closeSheetNow(voiceSheetEl, voiceBackdropEl);
   }
 
@@ -5893,7 +5956,8 @@
 
   micBtn.addEventListener('click', () => {
     if (!SpeechRec) return;
-    if (listening) { stopMic(MIC_STOPPED, false); return; }
+    // 듣는 중에 누른 '멈춤' — 이때만 살아 있는 인식기를 즉시 끝냅니다.
+    if (listening) { stopMic(MIC_STOPPED, false, true); return; }
     startMic();
   });
 
